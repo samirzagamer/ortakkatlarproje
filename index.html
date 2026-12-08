@@ -1,0 +1,2233 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Şenlikte Ortak Katlar — Karnaval Oyunu ve Animasyonu</title>
+  <meta name="description" content="04 Şenlikte Ortak Katlar 6. sınıf matematik projesinin karnaval müzikli, jonglör palyaço, tek tekerli bisikletli flütçü kız ve bisikletli baloncu animasyonlu web oyunu." />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --card: #ffffff;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --border: #cbd5e1;
+      --primary: #0f766e;
+    }
+    body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  </style>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    .btn-arcade {
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+      user-select: none;
+    }
+    .btn-arcade:hover { transform: translateY(-2px); filter: brightness(1.04); }
+    .btn-arcade:active { transform: translateY(1px) scale(0.98); }
+    .num-pill {
+      transition: transform 0.12s ease, background-color 0.12s ease, border-color 0.12s ease;
+      user-select: none;
+    }
+    .num-pill:hover { transform: translateY(-1px); }
+    .pulse-ring {
+      animation: pulseRing 1.6s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+    }
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45); }
+      70% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+    .music-pulse {
+      animation: musicBeat 0.85s ease-in-out infinite;
+    }
+    @keyframes musicBeat {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.16); }
+    }
+    .pop-in {
+      animation: popIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.94) translateY(6px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .canvas-shell {
+      position: relative;
+      width: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .canvas-shell canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] min-h-screen">
+  <div id="app" class="max-w-6xl mx-auto px-3 sm:px-5 py-4 space-y-4">
+
+    <!-- ==================== GİRİŞ EKRANI ==================== -->
+    <section id="screen-start" class="space-y-4 pop-in">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl overflow-hidden shadow-sm">
+        <!-- Canlı Karnaval Giriş Sahnesi -->
+        <div class="canvas-shell">
+          <canvas id="intro-canvas" width="1080" height="340"></canvas>
+        </div>
+
+        <div class="p-4 sm:p-6 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <div class="text-xs font-bold tracking-wider uppercase text-[var(--muted-foreground)]">
+                Yunus Emre İHO • 6/D — SAMİR UMMAN GÖKCE (No: 243)
+              </div>
+              <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--foreground)] mt-0.5">
+                04 Şenlikte Ortak Katlar — Karnaval Oyunu
+              </h1>
+              <p class="text-sm text-[var(--muted-foreground)] mt-1">
+                Top çeviren palyaço, tek tekerli bisiklette flüt çalan kız ve bisikletli baloncu çalışanla ortak katları canlı animasyonla keşfet!
+              </p>
+            </div>
+
+            <!-- Karnaval Müziği & Efekt Kontrolleri -->
+            <div class="flex flex-wrap items-center gap-2 self-start sm:self-center">
+              <button id="btn-music-intro" type="button"
+                class="btn-arcade px-3.5 py-2 rounded-xl border border-amber-500/50 bg-amber-500/15 text-xs font-extrabold text-amber-700 dark:text-amber-300 flex items-center gap-1.5">
+                <span id="music-icon-intro" class="inline-block">🎪</span>
+                <span id="music-label-intro">Karnaval Müziği: Açık</span>
+              </button>
+              <button id="btn-sfx-intro" type="button"
+                class="btn-arcade px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs font-bold text-[var(--foreground)] flex items-center gap-1.5">
+                <span id="sfx-icon-intro">🔊</span>
+                <span id="sfx-label-intro">Efekt: Açık</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 1. Adım: Şenlik Sayılarını Seç -->
+          <div class="bg-[var(--background)] border border-[var(--border)] rounded-2xl p-4 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-sm font-extrabold text-[var(--foreground)]">
+                1. Adım: Şenlik Sayılarını Seç
+              </h2>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" data-preset="6,8,12,72"
+                  class="preset-btn num-pill px-2.5 py-1 rounded-lg text-xs font-bold border border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
+                  Proje Temel (6, 8, 12)
+                </button>
+                <button type="button" data-preset="6,10,12,72"
+                  class="preset-btn num-pill px-2.5 py-1 rounded-lg text-xs font-bold border border-sky-500/40 bg-sky-500/15 text-sky-700 dark:text-sky-300">
+                  Adım 4 (6, 10, 12)
+                </button>
+                <button type="button" data-preset="6,9,12,72"
+                  class="preset-btn num-pill px-2.5 py-1 rounded-lg text-xs font-bold border border-amber-500/40 bg-amber-500/15 text-amber-700 dark:text-amber-300">
+                  Adım 5 Hedef 36 (6, 9, 12)
+                </button>
+                <button type="button" id="btn-random-preset"
+                  class="num-pill px-2.5 py-1 rounded-lg text-xs font-bold border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]">
+                  🎲 Rastgele
+                </button>
+              </div>
+            </div>
+
+            <!-- 3 Karakterin Sayı Seçicileri -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <!-- Palyaço -->
+              <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-2">
+                    <span class="w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center text-base font-black">🤡</span>
+                    <div>
+                      <div class="text-xs font-extrabold text-[var(--foreground)]">Top Çeviren Palyaço</div>
+                      <div class="text-xs text-[var(--muted-foreground)]">Etkinlik A Aralığı</div>
+                    </div>
+                  </div>
+                  <div class="text-base font-black tabular-nums text-emerald-600 dark:text-emerald-400">
+                    Her <span id="val-a">6</span> dk
+                  </div>
+                </div>
+                <div id="picker-a" class="flex flex-wrap gap-1"></div>
+              </div>
+
+              <!-- Müzik (Tek Tekerli Bisikletli Flütçü Kız) -->
+              <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-2">
+                    <span class="w-8 h-8 rounded-full bg-blue-500 text-white flex items-center justify-center text-base font-black">🎵</span>
+                    <div>
+                      <div class="text-xs font-extrabold text-[var(--foreground)]">Flütçü Kız (Tek Teker)</div>
+                      <div class="text-xs text-[var(--muted-foreground)]">Etkinlik B Aralığı</div>
+                    </div>
+                  </div>
+                  <div class="text-base font-black tabular-nums text-blue-600 dark:text-blue-400">
+                    Her <span id="val-b">8</span> dk
+                  </div>
+                </div>
+                <div id="picker-b" class="flex flex-wrap gap-1"></div>
+              </div>
+
+              <!-- Balon (Bisikletli Festival Çalışanı) -->
+              <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-2">
+                    <span class="w-8 h-8 rounded-full bg-amber-500 text-white flex items-center justify-center text-base font-black">🎈</span>
+                    <div>
+                      <div class="text-xs font-extrabold text-[var(--foreground)]">Bisikletli Baloncu</div>
+                      <div class="text-xs text-[var(--muted-foreground)]">Etkinlik C Aralığı</div>
+                    </div>
+                  </div>
+                  <div class="text-base font-black tabular-nums text-amber-600 dark:text-amber-400">
+                    Her <span id="val-c">12</span> dk
+                  </div>
+                </div>
+                <div id="picker-c" class="flex flex-wrap gap-1"></div>
+              </div>
+            </div>
+
+            <!-- Süre Sınırı ve Canlı Önizleme Özeti -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-[var(--border)]">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-bold text-[var(--muted-foreground)]">Şenlik Süresi:</span>
+                <div id="limit-picker" class="flex gap-1.5">
+                  <button type="button" data-limit="36" class="limit-btn num-pill px-2.5 py-1 rounded-lg text-xs font-bold border border-[var(--border)] bg-[var(--card)]">36 dk</button>
+                  <button type="button" data-limit="60" class="limit-btn num-pill px-2.5 py-1 rounded-lg text-xs font-bold border border-[var(--border)] bg-[var(--card)]">60 dk</button>
+                  <button type="button" data-limit="72" class="limit-btn num-pill px-2.5 py-1 rounded-lg text-xs font-bold border border-[var(--border)] bg-[var(--card)]">72 dk</button>
+                  <button type="button" data-limit="120" class="limit-btn num-pill px-2.5 py-1 rounded-lg text-xs font-bold border border-[var(--border)] bg-[var(--card)]">120 dk</button>
+                </div>
+              </div>
+              <div id="intro-math-preview" class="text-xs font-semibold text-[var(--muted-foreground)] tabular-nums"></div>
+            </div>
+          </div>
+
+          <!-- 2. Adım: Oyun Modunu Seç ve Başla -->
+          <div class="space-y-2.5">
+            <h2 class="text-sm font-extrabold text-[var(--foreground)]">
+              2. Adım: Oyun Modunu Seç ve Başla
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <button id="start-catch" type="button"
+                class="btn-arcade pulse-ring text-left p-4 rounded-2xl border-2 border-emerald-500/60 bg-emerald-500/10 space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xl">🎮</span>
+                  <span class="px-2 py-0.5 rounded-full text-xs font-extrabold bg-emerald-600 text-white">OYUN MODU</span>
+                </div>
+                <div class="text-base font-extrabold text-[var(--foreground)]">Çakışma Avı!</div>
+                <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+                  Karnaval müziği eşliğinde ikili (▲) ve üçlü (★) buluşma anlarını yakala, kombo ve yıldız topla!
+                </p>
+              </button>
+
+              <button id="start-mission" type="button"
+                class="btn-arcade text-left p-4 rounded-2xl border-2 border-blue-500/50 bg-blue-500/10 space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xl">🏆</span>
+                  <span class="px-2 py-0.5 rounded-full text-xs font-extrabold bg-blue-600 text-white">4 GÖREV</span>
+                </div>
+                <div class="text-base font-extrabold text-[var(--foreground)]">Proje Görevleri</div>
+                <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+                  Adım 1–5’teki tüm şenlik bilmecelerini (24 dk, 60 dk, hedef 36 dk için 9 dk) oynayarak çöz!
+                </p>
+              </button>
+
+              <button id="start-watch" type="button"
+                class="btn-arcade text-left p-4 rounded-2xl border-2 border-amber-500/50 bg-amber-500/10 space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xl">🎪</span>
+                  <span class="px-2 py-0.5 rounded-full text-xs font-extrabold bg-amber-600 text-white">ANİMASYON</span>
+                </div>
+                <div class="text-base font-extrabold text-[var(--foreground)]">Şenlik Sahnesi İzle</div>
+                <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+                  Seçtiğin sayılarla karakterlerin animasyonunu, zıplama yaylarını ve ortak katları adım adım izle!
+                </p>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== OYUN & ANİMASYON EKRANI ==================== -->
+    <section id="screen-play" class="hidden space-y-3 pop-in">
+      <!-- Üst HUD Bar -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <button id="btn-back" type="button"
+            class="btn-arcade px-3 py-1.5 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs font-bold text-[var(--foreground)]">
+            ← Giriş
+          </button>
+          <div>
+            <div id="hud-mode-title" class="text-xs sm:text-sm font-extrabold text-[var(--foreground)]">Çakışma Avı</div>
+            <div id="hud-intervals" class="text-xs text-[var(--muted-foreground)] tabular-nums">Palyaço 6 dk • Flütçü Kız 8 dk • Baloncu 12 dk | Süre: 72 dk</div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <!-- Oyun Skoru -->
+          <div id="hud-score-wrap" class="flex items-center gap-2 px-3 py-1 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs font-extrabold tabular-nums">
+            <span>⭐ <span id="hud-score">0</span></span>
+            <span class="text-[var(--muted-foreground)]">|</span>
+            <span class="text-amber-600 dark:text-amber-400">🔥 ×<span id="hud-combo">0</span></span>
+            <span class="text-[var(--muted-foreground)]">|</span>
+            <span id="hud-hearts">❤️❤️❤️</span>
+          </div>
+
+          <!-- Dakika Sayacı -->
+          <div class="px-3 py-1 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-black tabular-nums">
+            ⏱ <span id="hud-minute">0</span> / <span id="hud-limit">72</span> dk
+          </div>
+
+          <!-- Karnaval Müziği Aç/Kapat -->
+          <button id="btn-music-play" type="button"
+            class="btn-arcade px-2.5 py-1.5 rounded-xl border border-amber-500/50 bg-amber-500/15 text-xs font-extrabold text-amber-700 dark:text-amber-300 flex items-center gap-1">
+            <span id="music-icon-play" class="inline-block">🎵</span>
+            <span id="music-label-play">Müzik</span>
+          </button>
+
+          <!-- Efekt Sesleri Aç/Kapat -->
+          <button id="btn-sfx-play" type="button"
+            class="btn-arcade px-2.5 py-1.5 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs font-bold text-[var(--foreground)]"
+            title="Ses Efektlerini Aç/Kapat">
+            <span id="sfx-icon-play">🔊</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Görev Modu Paneli -->
+      <div id="mission-panel" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span id="mission-badge" class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-blue-600 text-white">GÖREV 1 / 4</span>
+            <h2 id="mission-title" class="text-sm sm:text-base font-extrabold text-[var(--foreground)]"></h2>
+          </div>
+          <div id="mission-dots" class="flex items-center gap-1.5"></div>
+        </div>
+        <p id="mission-desc" class="text-xs sm:text-sm text-[var(--foreground)] leading-relaxed"></p>
+        <div id="mission-choices" class="flex flex-wrap gap-2"></div>
+        <div id="mission-feedback" class="hidden rounded-xl p-3 text-xs sm:text-sm font-semibold"></div>
+      </div>
+
+      <!-- Ana Canlı Karnaval Sahnesi + Zıplama Yayları Tuvali -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl overflow-hidden shadow-sm">
+        <div class="canvas-shell">
+          <canvas id="stage-canvas" width="1120" height="510"></canvas>
+        </div>
+      </div>
+
+      <!-- Kontroller + Oyun Yakalama Tuşları -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3 sm:p-4 space-y-3">
+        <div id="catch-bar" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <button id="btn-catch-2" type="button"
+            class="btn-arcade py-3 px-4 rounded-xl bg-blue-600 text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-sm">
+            <span class="text-lg">▲</span> İKİLİ ÇAKIŞMA YAKALA! <span class="text-xs opacity-85 font-semibold">(Tuş: 2)</span>
+          </button>
+          <button id="btn-catch-3" type="button"
+            class="btn-arcade py-3 px-4 rounded-xl bg-rose-600 text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-sm">
+            <span class="text-lg">★</span> ÜÇLÜ ÇAKIŞMA YAKALA! <span class="text-xs opacity-85 font-semibold">(Tuş: Boşluk / 3)</span>
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="btn-play-pause" type="button"
+              class="btn-arcade px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">
+              ▶ Başlat
+            </button>
+            <button id="btn-step" type="button"
+              class="btn-arcade px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs font-bold text-[var(--foreground)]">
+              +1 dk İlerle
+            </button>
+            <button id="btn-jump-next" type="button"
+              class="btn-arcade px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs font-bold text-[var(--foreground)]">
+              ⏭ Sonraki Çakışma
+            </button>
+            <button id="btn-reset" type="button"
+              class="btn-arcade px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs font-bold text-[var(--foreground)]">
+              ↺ Sıfırla
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-bold text-[var(--muted-foreground)]">Hız:</span>
+            <div class="flex gap-1">
+              <button type="button" data-speed="0.55" class="speed-btn num-pill px-2.5 py-1 rounded-lg text-xs font-bold border border-[var(--border)] bg-[var(--background)]">Yavaş</button>
+              <button type="button" data-speed="1" class="speed-btn num-pill px-2.5 py-1 rounded-lg text-xs font-bold border border-[var(--border)] bg-[var(--background)]">Normal</button>
+              <button type="button" data-speed="2.1" class="speed-btn num-pill px-2.5 py-1 rounded-lg text-xs font-bold border border-[var(--border)] bg-[var(--background)]">Hızlı</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="quick-num-bar" class="pt-2 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="font-bold text-[var(--muted-foreground)]">Hızlı Sayı Değiştir:</span>
+            <label class="flex items-center gap-1 font-bold text-emerald-700 dark:text-emerald-300">
+              🤡
+              <select id="sel-a" class="rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] px-2 py-1 font-bold text-xs"></select>
+            </label>
+            <label class="flex items-center gap-1 font-bold text-blue-700 dark:text-blue-300">
+              🎵
+              <select id="sel-b" class="rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] px-2 py-1 font-bold text-xs"></select>
+            </label>
+            <label class="flex items-center gap-1 font-bold text-amber-700 dark:text-amber-300">
+              🎈
+              <select id="sel-c" class="rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] px-2 py-1 font-bold text-xs"></select>
+            </label>
+          </div>
+          <div id="catch-toast" class="text-xs font-extrabold min-h-[18px]"></div>
+        </div>
+      </div>
+
+      <!-- Canlı Matematik & Keşif Paneli -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 space-y-1.5">
+          <div class="text-xs font-extrabold text-blue-600 dark:text-blue-400">▲ İKİLİ ÇAKIŞMALAR</div>
+          <div id="stat-doubles" class="text-xs sm:text-sm font-bold text-[var(--foreground)] tabular-nums leading-relaxed">—</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 space-y-1.5">
+          <div class="text-xs font-extrabold text-rose-600 dark:text-rose-400">★ ÜÇLÜ ÇAKIŞMALAR (ORTAK KAT)</div>
+          <div id="stat-triples" class="text-xs sm:text-sm font-bold text-[var(--foreground)] tabular-nums leading-relaxed">—</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 space-y-1.5">
+          <div class="text-xs font-extrabold text-emerald-600 dark:text-emerald-400">📐 EN KÜÇÜK ORTAK KAT &amp; SINIR</div>
+          <div id="stat-lcm" class="text-xs sm:text-sm font-bold text-[var(--foreground)] tabular-nums leading-relaxed">—</div>
+        </div>
+      </div>
+
+      <!-- Etkileşimli 0–N Zaman Çizelgesi -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span class="font-extrabold text-[var(--foreground)]">📊 Canlı Şenlik Zaman Çizelgesi (Bir dakikaya tıkla, o ana git!)</span>
+          <span class="text-[var(--muted-foreground)] font-semibold">▶ 0. dk • ● Tekli • ▲ İkili • ★ Üçlü</span>
+        </div>
+        <div id="timeline-strip" class="overflow-x-auto pb-1"></div>
+      </div>
+    </section>
+
+    <!-- ==================== OYUN SONU MODALI ==================== -->
+    <div id="modal-finish" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-md w-full p-6 text-center space-y-4 shadow-xl pop-in">
+        <div id="finish-emoji" class="text-5xl">🎉</div>
+        <h2 id="finish-title" class="text-xl font-extrabold text-[var(--foreground)]">Şenlik Tamamlandı!</h2>
+        <p id="finish-desc" class="text-sm text-[var(--muted-foreground)] leading-relaxed"></p>
+        <div id="finish-stats" class="grid grid-cols-3 gap-2 text-xs font-bold"></div>
+        <div class="flex flex-wrap justify-center gap-2 pt-2">
+          <button id="btn-finish-replay" type="button"
+            class="btn-arcade px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">
+            ↺ Tekrar Oyna
+          </button>
+          <button id="btn-finish-home" type="button"
+            class="btn-arcade px-4 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs font-extrabold text-[var(--foreground)]">
+            🏠 Giriş Ekranı
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // MATEMATİK YARDIMCILARI
+    // =========================================================================
+    function gcd(a, b) {
+      a = Math.abs(a); b = Math.abs(b);
+      while (b) { const t = b; b = a % b; a = t; }
+      return a || 1;
+    }
+    function lcm(a, b) { return Math.abs(a * b) / gcd(a, b); }
+    function lcm3(a, b, c) { return lcm(lcm(a, b), c); }
+
+    function analyzeScenario(a, b, c, limit) {
+      const doubles = [], triples = [], singles = [];
+      for (let m = 1; m <= limit; m++) {
+        const hitA = m % a === 0, hitB = m % b === 0, hitC = m % c === 0;
+        const cnt = (hitA ? 1 : 0) + (hitB ? 1 : 0) + (hitC ? 1 : 0);
+        if (cnt === 3) triples.push(m);
+        else if (cnt === 2) doubles.push({ m, who: [hitA ? a : null, hitB ? b : null, hitC ? c : null].filter(Boolean) });
+        else if (cnt === 1) singles.push(m);
+      }
+      return { a, b, c, limit, doubles, triples, singles, lcmAll: lcm3(a, b, c) };
+    }
+
+    // =========================================================================
+    // WEB AUDIO: KARNAVAL MÜZİĞİ SEQUENCER + AYRI SES EFEKTLERİ
+    // (Sıfır dış dosya — tamamen çevrimdışı çalışır!)
+    // =========================================================================
+    const AudioEngine = (() => {
+      let ctx = null;
+      let sfxEnabled = true;
+      let musicEnabled = true;
+      let musicStarted = false;
+      let musicTimer = null;
+      let stepIdx = 0;
+
+      // Neşeli karnaval / sirk melodisi (Do Majör 32 adımlık döngü — Calliope + Oom-Pah bas)
+      const MELODY = [
+        523.25, 659.25, 783.99, 659.25, 880.00, 783.99, 659.25, 587.33,
+        659.25, 783.99, 1046.50, 987.77, 880.00, 783.99, 659.25, 0,
+        587.33, 698.46, 880.00, 783.99, 698.46, 659.25, 587.33, 493.88,
+        523.25, 659.25, 783.99, 880.00, 783.99, 659.25, 523.25, 0
+      ];
+      // Oom-Pah-Pah karnaval bas & akor vuruşları
+      const BASS = [
+        130.81, 261.63, 196.00, 261.63, 174.61, 261.63, 130.81, 196.00,
+        130.81, 261.63, 196.00, 261.63, 174.61, 220.00, 196.00, 196.00,
+        146.83, 220.00, 196.00, 246.94, 174.61, 220.00, 196.00, 196.00,
+        130.81, 261.63, 196.00, 246.94, 130.81, 196.00, 130.81, 0
+      ];
+
+      function ensureCtx() {
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) ctx = new AC();
+        }
+        if (ctx && ctx.state === 'suspended') ctx.resume();
+        return ctx;
+      }
+
+      function playNote(freq, dur, type, vol, delay = 0) {
+        if (!freq) return;
+        const ac = ensureCtx();
+        if (!ac) return;
+        const now = ac.currentTime + delay;
+        const osc = ac.createOscillator();
+        const g = ac.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        g.gain.setValueAtTime(0.0008, now);
+        g.gain.exponentialRampToValueAtTime(vol, now + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        osc.connect(g);
+        g.connect(ac.destination);
+        osc.start(now);
+        osc.stop(now + dur + 0.03);
+      }
+
+      function tickCarnival() {
+        if (!musicEnabled) return;
+        const ac = ensureCtx();
+        if (!ac || ac.state !== 'running') return;
+        const mFreq = MELODY[stepIdx % MELODY.length];
+        const bFreq = BASS[stepIdx % BASS.length];
+        // Calliope organ voice (soft triangle + gentle octave shimmer)
+        if (mFreq > 0) {
+          playNote(mFreq, 0.17, 'triangle', 0.048, 0);
+          playNote(mFreq * 2, 0.12, 'sine', 0.014, 0);
+        }
+        // Warm carnival tuba/oom-pah bass
+        if (bFreq > 0) {
+          const isOom = stepIdx % 2 === 0;
+          playNote(bFreq, isOom ? 0.18 : 0.11, 'sine', isOom ? 0.055 : 0.03, 0);
+        }
+        stepIdx = (stepIdx + 1) % MELODY.length;
+      }
+
+      function startMusicLoop() {
+        ensureCtx();
+        if (musicTimer) clearInterval(musicTimer);
+        if (!musicEnabled) return;
+        musicStarted = true;
+        tickCarnival();
+        musicTimer = setInterval(tickCarnival, 215); // Neşeli ~139 BPM karnaval temposu
+      }
+
+      function stopMusicLoop() {
+        if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
+        musicStarted = false;
+      }
+
+      return {
+        get sfxEnabled() { return sfxEnabled; },
+        get musicEnabled() { return musicEnabled; },
+        get musicPlaying() { return musicEnabled && musicStarted; },
+        unlockAndStartIfEnabled() {
+          ensureCtx();
+          if (musicEnabled && !musicStarted) startMusicLoop();
+        },
+        toggleMusic() {
+          musicEnabled = !musicEnabled;
+          if (musicEnabled) startMusicLoop();
+          else stopMusicLoop();
+          return musicEnabled;
+        },
+        toggleSfx() {
+          sfxEnabled = !sfxEnabled;
+          return sfxEnabled;
+        },
+        single(idx) {
+          if (!sfxEnabled) return;
+          if (idx === 0) { // Clown boing/honk
+            playNote(392, 0.09, 'triangle', 0.09, 0);
+            playNote(523.25, 0.11, 'triangle', 0.08, 0.05);
+          } else if (idx === 1) { // Flute trill
+            playNote(783.99, 0.12, 'sine', 0.09, 0);
+            playNote(880.00, 0.12, 'sine', 0.08, 0.06);
+          } else { // Bicycle bell ding-ding
+            playNote(1174.66, 0.14, 'sine', 0.08, 0);
+            playNote(1567.98, 0.16, 'sine', 0.07, 0.07);
+          }
+        },
+        doubleHit() {
+          if (!sfxEnabled) return;
+          playNote(587.33, 0.18, 'triangle', 0.12, 0);
+          playNote(880.00, 0.22, 'sine', 0.12, 0.06);
+        },
+        tripleHit() {
+          if (!sfxEnabled) return;
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playNote(f, 0.28, 'triangle', 0.14, i * 0.06));
+        },
+        good() {
+          if (!sfxEnabled) return;
+          playNote(659.25, 0.14, 'sine', 0.13, 0);
+          playNote(987.77, 0.22, 'sine', 0.13, 0.08);
+        },
+        wrong() {
+          if (!sfxEnabled) return;
+          playNote(220, 0.18, 'sawtooth', 0.08, 0);
+          playNote(175, 0.22, 'sawtooth', 0.07, 0.09);
+        },
+        click() {
+          if (!sfxEnabled) return;
+          playNote(500, 0.055, 'sine', 0.05);
+        }
+      };
+    })();
+
+    // =========================================================================
+    // OYUN DURUMU
+    // =========================================================================
+    const state = {
+      screen: 'start',
+      mode: 'catch',
+      a: 6, b: 8, c: 12,
+      limit: 72,
+      speed: 1,
+      playing: false,
+      currentMin: 0,
+      progress: 0,
+      score: 0,
+      combo: 0,
+      maxCombo: 0,
+      hearts: 3,
+      caughtMinutes: new Set(),
+      missedMinutes: new Set(),
+      activeBanner: null,
+      charBounce: [0, 0, 0],
+      particles: [],
+      floatingNotes: [],
+      floatingBalloons: [],
+      missionIdx: 0,
+      missionSolved: [false, false, false, false],
+      missionPendingVerify: false,
+      missionSelectedMulti: new Set(),
+      clockTime: 0,
+    };
+
+    const MISSIONS = [
+      {
+        id: 0,
+        title: 'Görev 1: İlk Üçlü Şenlik Anını Tahmin Et!',
+        desc: 'Top çeviren Palyaço her 6 dk, tek tekerli bisikletli Flütçü Kız her 8 dk ve bisikletli Baloncu her 12 dk’da bir sahneye çıkıyor. 0. dakikada birlikte başladılar. Başlangıçtan sonra İLK KEZ kaçıncı dakikada üçü birden buluşur?',
+        a: 6, b: 8, c: 12, limit: 36,
+        type: 'single',
+        choices: ['12. dk', '18. dk', '24. dk', '48. dk'],
+        correct: '24. dk',
+        explainOk: 'Harika! 6×4 = 8×3 = 12×2 = 24. Şimdi sahneyi izleyip 24. dakikadaki ★ üçlü buluşmayı gözünle doğrula!',
+        explainBad: 'İpucu: Seçtiğin dakika 6, 8 ve 12’nin üçüne birden tam bölünmeli! 12 sayısı 8’e bölünmez; kat listelerini kontrol et.'
+      },
+      {
+        id: 1,
+        title: 'Görev 2: Sadece İkili (▲) Çakışan Dakikaları Yakala!',
+        desc: '6, 8 ve 12 dk senaryosunda ilk 72 dakikada TAM OLARAK 2 etkinliğin (6 ve 12 dk) buluştuğu 3 dakikanın hepsini seç!',
+        a: 6, b: 8, c: 12, limit: 72,
+        type: 'multi',
+        choices: ['12. dk', '24. dk', '36. dk', '48. dk', '60. dk', '72. dk'],
+        correctSet: ['12. dk', '36. dk', '60. dk'],
+        explainOk: 'Süper! 12, 36 ve 60. dakikalarda sadece Palyaço (6) ve Baloncu (12) buluşur; 24, 48 ve 72 ise üçlüdür (★)!',
+        explainBad: 'Dikkat! 24, 48 ve 72. dakikalarda 8 dk’lık Flütçü Kız da katıldığı için onlar ikili değil üçlüdür (★). Sadece ikili olan 3 dakikayı seç!'
+      },
+      {
+        id: 2,
+        title: 'Görev 3 (Adım 4): Çarpım Tuzağına Düşme! (8 dk → 10 dk)',
+        desc: 'Flütçü Kız 8 dk yerine 10 dk’da bir sahneye çıkarsa (6, 10 ve 12 dk), ilk üçlü çakışma kaçıncı dakikada olur ve ilk 72 dk içinde gerçekleşir mi?',
+        a: 6, b: 10, c: 12, limit: 72,
+        type: 'single',
+        choices: [
+          '120. dk (İlk 72 dk’da YOK)',
+          '60. dk (İlk 72 dk’da 1 kez VAR)',
+          '30. dk (İlk 72 dk’da 2 kez VAR)',
+          '48. dk (İlk 72 dk’da 1 kez VAR)'
+        ],
+        correct: '60. dk (İlk 72 dk’da 1 kez VAR)',
+        explainOk: 'Tebrikler! 10×12=120 tuzağına düşmedin! 6×10 = 10×6 = 12×5 = 60 ≤ 72 olduğu için ilk 72 dk’da tam 1 kez üçlü buluşma var!',
+        explainBad: 'Dikkat! 10×12=120 bir ortak kattır ama EN KÜÇÜK ortak kat değildir; 30 sayısı ise 12’ye bölünmez. 10’un katlarını dene!'
+      },
+      {
+        id: 3,
+        title: 'Görev 4 (Adım 5): İlk Kez Tam 36. Dakikada Buluşsunlar!',
+        desc: 'Palyaço (6 dk) ve Baloncu (12 dk) sabit! Flütçü Kız için 5 ile 12 dk arasından öyle bir sayı seç ki, üçü İLK KEZ tam 36. dakikada buluşsun!',
+        a: 6, b: 9, c: 12, limit: 72,
+        type: 'step5',
+        choices: [5, 6, 7, 8, 9, 10, 11, 12],
+        correct: 9,
+        explainOk: 'MÜKEMMEL! Sadece 9 dk koşulu sağlar: 6×6 = 9×4 = 12×3 = 36 ve daha küçük ortak kat yok! Sahne şimdi 6, 9, 12 dk ile canlanıyor!',
+      }
+    ];
+
+    // =========================================================================
+    // TEMA RENKLERİ (Aydınlık / Karanlık Tema Canlı Senkronizasyonu)
+    // =========================================================================
+    function isLightTheme() {
+      if (document.documentElement.classList.contains('light')) return true;
+      if (document.documentElement.classList.contains('dark')) return false;
+      const bg = getComputedStyle(document.body).backgroundColor;
+      const m = bg && bg.match(/\d+/g);
+      if (m && m.length >= 3) {
+        return (0.299 * +m[0] + 0.587 * +m[1] + 0.114 * +m[2]) > 130;
+      }
+      return true;
+    }
+
+    function getCanvasPalette() {
+      const light = isLightTheme();
+      return {
+        light,
+        skyTop: light ? '#dbeafe' : '#0f172a',
+        skyBot: light ? '#fef9c3' : '#1e293b',
+        cloud: light ? 'rgba(255,255,255,0.9)' : 'rgba(148,163,184,0.16)',
+        tentStripe1: light ? 'rgba(239,68,68,0.10)' : 'rgba(239,68,68,0.08)',
+        tentStripe2: light ? 'rgba(251,191,36,0.10)' : 'rgba(251,191,36,0.06)',
+        stageFloor: light ? '#fde68a' : '#334155',
+        stageEdge: light ? '#d97706' : '#475569',
+        boothBg: light ? '#ffffff' : '#1e293b',
+        boothBorder: light ? '#cbd5e1' : '#475569',
+        textMain: light ? '#0f172a' : '#f8fafc',
+        textSub: light ? '#475569' : '#cbd5e1',
+        axisLine: light ? '#334155' : '#94a3b8',
+        gridLine: light ? 'rgba(148,163,184,0.28)' : 'rgba(148,163,184,0.16)',
+        arcBg: light ? '#f8fafc' : '#0b1220',
+      };
+    }
+
+    // =========================================================================
+    // 3 ÖZEL TAM BOY ANİMASYONLU KARAKTER ÇİZİMİ
+    // =========================================================================
+    function drawBunting(ctx, w, y, t) {
+      const colors = ['#ef4444', '#f59e0b', '#10b981', '#3b82f6', '#ec4899', '#14b8a6'];
+      const step = 38;
+      ctx.save();
+      ctx.strokeStyle = isLightTheme() ? '#334155' : '#94a3b8';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      for (let x = 0; x <= w; x += 20) ctx.lineTo(x, y + Math.sin(x * 0.015 + t * 2.2) * 3.5);
+      ctx.stroke();
+      for (let i = 0, x = 8; x < w - 10; i++, x += step) {
+        const sway = Math.sin(t * 3.2 + i * 0.7) * 3;
+        const baseY = y + Math.sin(x * 0.015 + t * 2.2) * 3.5;
+        ctx.fillStyle = colors[i % colors.length];
+        ctx.beginPath();
+        ctx.moveTo(x, baseY);
+        ctx.lineTo(x + step - 8, baseY);
+        ctx.lineTo(x + (step - 8) / 2 + sway, baseY + 23);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawSpokedWheel(ctx, cx, cy, r, angle, rimColor = '#1e293b', hubColor = '#ef4444') {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(angle);
+      // Tire
+      ctx.strokeStyle = rimColor;
+      ctx.lineWidth = 4.5;
+      ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
+      // Inner rim
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(0, 0, r - 3, 0, Math.PI * 2); ctx.stroke();
+      // 8 rotating spokes
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1.4;
+      for (let k = 0; k < 8; k++) {
+        const a = (k * Math.PI) / 4;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(Math.cos(a) * (r - 3), Math.sin(a) * (r - 3));
+        ctx.stroke();
+      }
+      // Hub
+      ctx.fillStyle = hubColor;
+      ctx.beginPath(); ctx.arc(0, 0, 4.2, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    // -------------------------------------------------------------------------
+    // KARAKTER 1: TOP ÇEVİREN & JONGLÖRLÜK YAPAN PALYAÇO (Etkinlik A)
+    // groundY = ayakkabılarının bastığı sahne zemini
+    // -------------------------------------------------------------------------
+    function drawJugglingClown(ctx, cx, groundY, scale, bounce, t) {
+      ctx.save();
+      const swayX = Math.sin(t * 2.6) * 8;
+      const hopY = bounce * 18 + Math.abs(Math.sin(t * 3.4)) * 3;
+      ctx.translate(cx + swayX, groundY - hopY);
+      ctx.scale(scale, scale);
+
+      // Ground shadow
+      ctx.fillStyle = 'rgba(15,23,42,0.16)';
+      ctx.beginPath(); ctx.ellipse(0, hopY, 34, 7, 0, 0, Math.PI * 2); ctx.fill();
+
+      // Big clown shoes
+      ctx.fillStyle = '#dc2626';
+      ctx.beginPath(); ctx.ellipse(-16, -6, 15, 7, -0.08, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(16, -6, 15, 7, 0.08, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath(); ctx.arc(-25, -7, 3.5, 0, Math.PI * 2); ctx.arc(25, -7, 3.5, 0, Math.PI * 2); ctx.fill();
+
+      // Striped legs
+      ctx.strokeStyle = '#059669';
+      ctx.lineWidth = 10;
+      ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(-11, -34); ctx.lineTo(-12, -10); ctx.moveTo(11, -34); ctx.lineTo(12, -10); ctx.stroke();
+
+      // Polka-dot jumpsuit torso
+      ctx.fillStyle = '#10b981';
+      ctx.beginPath(); ctx.roundRect(-22, -74, 44, 44, 14); ctx.fill();
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath(); ctx.arc(-9, -58, 4, 0, Math.PI * 2); ctx.arc(9, -50, 4, 0, Math.PI * 2); ctx.arc(-6, -42, 3.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath(); ctx.arc(0, -64, 4.5, 0, Math.PI * 2); ctx.arc(0, -51, 4.5, 0, Math.PI * 2); ctx.fill();
+
+      // Ruffled clown collar
+      ctx.fillStyle = '#ffffff';
+      for (let i = -3; i <= 3; i++) {
+        ctx.beginPath(); ctx.arc(i * 6.5, -75, 6.2, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Animated juggling arms (left & right hands moving in opposing circles)
+      const jSpeed = 4.6 + bounce * 3.8;
+      const lx = -34 + Math.cos(t * jSpeed) * 7;
+      const ly = -56 + Math.sin(t * jSpeed) * 9;
+      const rx = 34 + Math.cos(t * jSpeed + Math.PI) * 7;
+      const ry = -56 + Math.sin(t * jSpeed + Math.PI) * 9;
+
+      ctx.strokeStyle = '#059669';
+      ctx.lineWidth = 8.5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-19, -66); ctx.quadraticCurveTo(-30, -56, lx, ly);
+      ctx.moveTo(19, -66); ctx.quadraticCurveTo(30, -56, rx, ry);
+      ctx.stroke();
+
+      // White gloves
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(lx, ly, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(rx, ry, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      // Curly hair tufts
+      ctx.fillStyle = '#f97316';
+      ctx.beginPath();
+      ctx.arc(-21, -95, 8.5, 0, Math.PI * 2); ctx.arc(-25, -87, 7, 0, Math.PI * 2);
+      ctx.arc(21, -95, 8.5, 0, Math.PI * 2); ctx.arc(25, -87, 7, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Head
+      ctx.fillStyle = '#fef3c7';
+      ctx.strokeStyle = '#10b981';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.arc(0, -94, 19, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      // Rosy cheeks + eyes + red nose + big smile
+      ctx.fillStyle = 'rgba(244,63,94,0.3)';
+      ctx.beginPath(); ctx.arc(-10, -91, 4, 0, Math.PI * 2); ctx.arc(10, -91, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath(); ctx.arc(-6.5, -98, 2.6, 0, Math.PI * 2); ctx.arc(6.5, -98, 2.6, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath(); ctx.arc(0, -92, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#dc2626';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(0, -90, 9.5, 0.2, Math.PI - 0.2); ctx.stroke();
+
+      // Pointy striped party hat
+      ctx.fillStyle = '#f59e0b';
+      ctx.beginPath(); ctx.moveTo(-14, -109); ctx.lineTo(14, -109); ctx.lineTo(0, -138); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#ef4444';
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(-9, -118); ctx.lineTo(9, -118); ctx.moveTo(-5, -127); ctx.lineTo(5, -127); ctx.stroke();
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath(); ctx.arc(0, -139, 5, 0, Math.PI * 2); ctx.fill();
+
+      // JUGGLING & SPINNING COLORFUL BALLS! (4 balls continuously orbiting in a figure-8 arc + extra 5th spinning circus ball when active!)
+      const ballCols = ['#ef4444', '#3b82f6', '#f59e0b', '#ec4899', '#10b981'];
+      const numBalls = bounce > 0.08 ? 5 : 4;
+      const arcH = 56 + bounce * 24;
+      for (let b = 0; b < numBalls; b++) {
+        const phase = (t * (2.6 + bounce * 1.4) + b * ((Math.PI * 2) / numBalls)) % (Math.PI * 2);
+        // Smooth figure-8 / cascade juggling curve between left & right hands
+        const bx = Math.sin(phase) * 44;
+        const by = -94 - Math.abs(Math.cos(phase)) * arcH + 14;
+        ctx.save();
+        ctx.translate(bx, by);
+        ctx.rotate(t * 7 + b * 1.5);
+        // Spinning striped circus ball
+        ctx.fillStyle = ballCols[b % ballCols.length];
+        ctx.beginPath(); ctx.arc(0, 0, 8.2, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(0, 0, 8.2, -0.5, 0.7); ctx.stroke();
+        ctx.fillStyle = 'rgba(255,255,255,0.55)';
+        ctx.beginPath(); ctx.arc(-2.5, -2.5, 2.4, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    // -------------------------------------------------------------------------
+    // KARAKTER 2: TEK TEKERLİ BİSİKLETLE FLÜT ÇALAN KIZ (Etkinlik B)
+    // -------------------------------------------------------------------------
+    function drawUnicycleFluteGirl(ctx, cx, groundY, scale, bounce, t) {
+      ctx.save();
+      // Gently rides & balances left-right on her unicycle!
+      const rideSpeed = 1.7 + bounce * 1.8;
+      const glideX = Math.sin(t * rideSpeed) * 34;
+      const tilt = Math.cos(t * rideSpeed) * 0.06;
+      const wheelRot = t * (4.2 + bounce * 4.5);
+      const hopY = bounce * 16;
+
+      ctx.translate(cx + glideX, groundY - hopY);
+      ctx.scale(scale, scale);
+
+      // Ground shadow
+      ctx.fillStyle = 'rgba(15,23,42,0.16)';
+      ctx.beginPath(); ctx.ellipse(0, hopY, 26, 6, 0, 0, Math.PI * 2); ctx.fill();
+
+      ctx.rotate(tilt);
+
+      // 1. UNICYCLE WHEEL (Tek tekerli bisiklet tekeri)
+      const wheelR = 23;
+      const wheelY = -wheelR - 2;
+      drawSpokedWheel(ctx, 0, wheelY, wheelR, wheelRot, '#1e3a8a', '#3b82f6');
+
+      // Unicycle fork & seat post
+      ctx.strokeStyle = '#2563eb';
+      ctx.lineWidth = 4.2;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(0, wheelY); ctx.lineTo(0, wheelY - 38);
+      ctx.stroke();
+
+      // Saddle (sele)
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath(); ctx.roundRect(-12, wheelY - 43, 24, 7, 3.5); ctx.fill();
+
+      // Animated Pedals & Pedaling Legs!
+      const crankR = 11;
+      const p1x = Math.cos(wheelRot) * crankR, p1y = wheelY + Math.sin(wheelRot) * crankR;
+      const p2x = Math.cos(wheelRot + Math.PI) * crankR, p2y = wheelY + Math.sin(wheelRot + Math.PI) * crankR;
+      const hipY = wheelY - 42;
+
+      // Back leg
+      ctx.strokeStyle = '#1d4ed8';
+      ctx.lineWidth = 6.5;
+      ctx.beginPath();
+      ctx.moveTo(-4, hipY);
+      ctx.quadraticCurveTo(p2x * 0.5 - 10, (hipY + p2y) * 0.5, p2x, p2y);
+      ctx.stroke();
+      ctx.fillStyle = '#ec4899';
+      ctx.beginPath(); ctx.ellipse(p2x + 3, p2y, 6, 3.5, 0, 0, Math.PI * 2); ctx.fill();
+
+      // Front leg
+      ctx.strokeStyle = '#3b82f6';
+      ctx.lineWidth = 6.8;
+      ctx.beginPath();
+      ctx.moveTo(4, hipY);
+      ctx.quadraticCurveTo(p1x * 0.5 + 10, (hipY + p1y) * 0.5, p1x, p1y);
+      ctx.stroke();
+      ctx.fillStyle = '#ec4899';
+      ctx.beginPath(); ctx.ellipse(p1x + 3, p1y, 6, 3.5, 0, 0, Math.PI * 2); ctx.fill();
+
+      // Pedal bar
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.moveTo(p1x, p1y); ctx.lineTo(p2x, p2y); ctx.stroke();
+
+      // 2. GIRL PERFORMER (Flüt çalan kız)
+      // Flowing skirt
+      ctx.fillStyle = '#ec4899';
+      ctx.beginPath();
+      ctx.moveTo(-14, hipY - 12);
+      ctx.lineTo(14, hipY - 12);
+      ctx.lineTo(20, hipY + 7);
+      ctx.lineTo(-20, hipY + 7);
+      ctx.closePath();
+      ctx.fill();
+
+      // Torso (blue festival top)
+      ctx.fillStyle = '#3b82f6';
+      ctx.beginPath(); ctx.roundRect(-13, hipY - 42, 26, 33, 10); ctx.fill();
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath(); ctx.arc(0, hipY - 26, 4.5, 0, Math.PI * 2); ctx.fill();
+
+      // Flowing Ponytail swaying with her ride!
+      const hairSway = Math.sin(t * 5) * 5;
+      ctx.fillStyle = '#78350f';
+      ctx.beginPath();
+      ctx.moveTo(-12, hipY - 62);
+      ctx.quadraticCurveTo(-28, hipY - 56 + hairSway, -24 + hairSway, hipY - 38);
+      ctx.quadraticCurveTo(-15, hipY - 45, -10, hipY - 54);
+      ctx.closePath();
+      ctx.fill();
+      // Hair ribbon
+      ctx.fillStyle = '#ec4899';
+      ctx.beginPath(); ctx.arc(-14, hipY - 61, 4.2, 0, Math.PI * 2); ctx.fill();
+
+      // Head
+      const headY = hipY - 58;
+      ctx.fillStyle = '#fde68a';
+      ctx.strokeStyle = '#d97706';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(0, headY, 15.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      // Hair bangs
+      ctx.fillStyle = '#78350f';
+      ctx.beginPath(); ctx.arc(0, headY - 3, 15.5, Math.PI * 0.95, Math.PI * 2.05); ctx.fill();
+
+      // Eyes & joyful flute-playing expression
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath(); ctx.arc(-4.5, headY - 1, 2.2, 0, Math.PI * 2); ctx.arc(5.5, headY - 1, 2.2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(244,63,94,0.3)';
+      ctx.beginPath(); ctx.arc(-8, headY + 3, 3, 0, Math.PI * 2); ctx.arc(8, headY + 3, 3, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#be123c';
+      ctx.beginPath(); ctx.arc(3, headY + 6, 2.5, 0, Math.PI * 2); ctx.fill();
+
+      // 3. TRANSVERSE FLUTE (Yan Flüt) + Arms holding flute!
+      const fluteY = headY + 6;
+      const fluteTilt = Math.sin(t * 4) * 0.06;
+      ctx.save();
+      ctx.translate(4, fluteY);
+      ctx.rotate(fluteTilt);
+
+      // Arms up holding flute
+      ctx.strokeStyle = '#fde68a';
+      ctx.lineWidth = 5.5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-12, 18); ctx.lineTo(10, 2);
+      ctx.moveTo(8, 18); ctx.lineTo(26, 2);
+      ctx.stroke();
+
+      // Gleaming silver-gold flute tube
+      const fGrad = ctx.createLinearGradient(0, -3, 0, 3);
+      fGrad.addColorStop(0, '#f8fafc');
+      fGrad.addColorStop(0.5, '#cbd5e1');
+      fGrad.addColorStop(1, '#64748b');
+      ctx.fillStyle = fGrad;
+      ctx.beginPath(); ctx.roundRect(-2, -2.6, 46, 5.2, 2.6); ctx.fill();
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      // Flute keys
+      ctx.fillStyle = '#f59e0b';
+      for (let k = 0; k < 5; k++) {
+        ctx.beginPath(); ctx.arc(10 + k * 6.5, -2.5, 1.8, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Live animated musical notes puffing out of the flute tip!
+      for (let n = 0; n < 3; n++) {
+        const phase = (t * (1.4 + bounce * 1.2) + n * 0.33) % 1;
+        const nx = 46 + phase * 34;
+        const ny = -phase * 36 + Math.sin(phase * 8) * 5;
+        ctx.save();
+        ctx.globalAlpha = Math.sin(phase * Math.PI);
+        ctx.fillStyle = n % 2 === 0 ? '#2563eb' : '#ec4899';
+        ctx.font = `900 ${14 + bounce * 6}px system-ui, sans-serif`;
+        ctx.fillText(n % 2 === 0 ? '♪' : '♫', nx, ny);
+        ctx.restore();
+      }
+      ctx.restore();
+      ctx.restore();
+    }
+
+    // -------------------------------------------------------------------------
+    // KARAKTER 3: BİSİKLETLİ BALONCU FESTİVAL ÇALIŞANI (Etkinlik C)
+    // -------------------------------------------------------------------------
+    function drawBicycleBalloonWorker(ctx, cx, groundY, scale, bounce, t) {
+      ctx.save();
+      // Smooth festival cruising motion back and forth
+      const rideSpeed = 1.45 + bounce * 1.5;
+      const cruiseX = Math.sin(t * rideSpeed) * 32;
+      const wheelRot = t * (4.0 + bounce * 4.5);
+      const hopY = bounce * 14;
+
+      ctx.translate(cx + cruiseX, groundY - hopY);
+      ctx.scale(scale, scale);
+
+      // Ground shadow
+      ctx.fillStyle = 'rgba(15,23,42,0.16)';
+      ctx.beginPath(); ctx.ellipse(0, hopY, 56, 7, 0, 0, Math.PI * 2); ctx.fill();
+
+      // 1. TWO-WHEELED FESTIVAL BICYCLE (İki tekerli bisiklet)
+      const wr = 21;
+      const wy = -wr - 2;
+      const backX = -32, frontX = 32;
+      drawSpokedWheel(ctx, backX, wy, wr, wheelRot, '#78350f', '#f59e0b');
+      drawSpokedWheel(ctx, frontX, wy, wr, wheelRot, '#78350f', '#f59e0b');
+
+      // Bicycle frame (bright orange/amber festival bike)
+      const crankX = -2, crankY = wy + 2;
+      const seatX = -16, seatY = wy - 31;
+      const stemX = 21, stemY = wy - 33;
+
+      ctx.strokeStyle = '#ea580c';
+      ctx.lineWidth = 4;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(backX, wy); ctx.lineTo(crankX, crankY); ctx.lineTo(stemX, stemY); ctx.lineTo(seatX, seatY); ctx.closePath();
+      ctx.moveTo(backX, wy); ctx.lineTo(seatX, seatY);
+      ctx.moveTo(frontX, wy); ctx.lineTo(stemX, stemY);
+      // Handlebars
+      ctx.moveTo(stemX, stemY); ctx.lineTo(stemX - 2, stemY - 12); ctx.lineTo(stemX - 10, stemY - 13);
+      ctx.stroke();
+
+      // Rear cargo rack (balon sepeti / çubuğu)
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(backX - 14, wy - 25); ctx.lineTo(seatX - 2, wy - 25);
+      ctx.moveTo(backX, wy); ctx.lineTo(backX - 10, wy - 25);
+      ctx.stroke();
+
+      // Saddle
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath(); ctx.roundRect(seatX - 10, seatY - 5, 20, 6, 3); ctx.fill();
+
+      // 2. COLORFUL BALLOON BOUQUET TIED TO THE BICYCLE!
+      const anchorX = backX - 9, anchorY = wy - 25;
+      const balloons = [
+        { ox: -22, oy: -66, rx: 11, ry: 14, col: '#ef4444' },
+        { ox: -6,  oy: -80, rx: 12, ry: 15, col: '#f59e0b' },
+        { ox: 10,  oy: -72, rx: 11, ry: 14, col: '#ec4899' },
+        { ox: -16, oy: -48, rx: 10, ry: 13, col: '#10b981' },
+        { ox: 4,   oy: -54, rx: 10, ry: 13, col: '#3b82f6' },
+      ];
+      balloons.forEach((bl, idx) => {
+        const swX = Math.sin(t * 3.4 + idx * 1.1) * (5 + bounce * 6);
+        const swY = Math.cos(t * 2.8 + idx) * 3 - bounce * 8;
+        const bx = anchorX + bl.ox + swX;
+        const by = anchorY + bl.oy + swY;
+        // String
+        ctx.strokeStyle = isLightTheme() ? '#64748b' : '#cbd5e1';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(anchorX, anchorY);
+        ctx.quadraticCurveTo((anchorX + bx) / 2 - 4, (anchorY + by) / 2, bx, by + bl.ry);
+        ctx.stroke();
+        // Balloon body
+        ctx.fillStyle = bl.col;
+        ctx.beginPath(); ctx.ellipse(bx, by, bl.rx, bl.ry, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.42)';
+        ctx.beginPath(); ctx.ellipse(bx - bl.rx * 0.3, by - bl.ry * 0.3, bl.rx * 0.22, bl.ry * 0.28, -0.3, 0, Math.PI * 2); ctx.fill();
+      });
+
+      // 3. FESTIVAL WORKER RIDING THE BICYCLE (Festival Çalışanı)
+      const p1x = crankX + Math.cos(wheelRot) * 10, p1y = crankY + Math.sin(wheelRot) * 10;
+      const p2x = crankX + Math.cos(wheelRot + Math.PI) * 10, p2y = crankY + Math.sin(wheelRot + Math.PI) * 10;
+
+      // Back pedaling leg
+      ctx.strokeStyle = '#1e3a8a';
+      ctx.lineWidth = 6.5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(seatX + 2, seatY - 2);
+      ctx.quadraticCurveTo(p2x + 8, (seatY + p2y) / 2 - 4, p2x, p2y);
+      ctx.stroke();
+
+      // Front pedaling leg
+      ctx.strokeStyle = '#2563eb';
+      ctx.lineWidth = 6.8;
+      ctx.beginPath();
+      ctx.moveTo(seatX + 2, seatY - 2);
+      ctx.quadraticCurveTo(p1x + 10, (seatY + p1y) / 2 - 4, p1x, p1y);
+      ctx.stroke();
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath(); ctx.ellipse(p1x + 3, p1y, 5.5, 3, 0, 0, Math.PI * 2); ctx.fill();
+
+      // Torso (Bright festival worker vest + apron + star staff badge)
+      const torsoX = seatX + 4, torsoY = seatY - 34;
+      ctx.save();
+      ctx.translate(torsoX, torsoY + 18);
+      ctx.rotate(0.18); // Leaning slightly forward toward handlebars
+      ctx.fillStyle = '#f59e0b';
+      ctx.beginPath(); ctx.roundRect(-12, -22, 24, 34, 9); ctx.fill();
+      // Festival vest stripes & staff star badge
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(-10, -6, 20, 4);
+      ctx.fillStyle = '#dc2626';
+      ctx.beginPath(); ctx.arc(4, -14, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+
+      // Arm reaching to handlebars (plus waving/ringing bell when active!)
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(torsoX + 6, torsoY + 4);
+      ctx.lineTo(stemX - 9, stemY - 12);
+      ctx.stroke();
+      // Hand on handlebar
+      ctx.fillStyle = '#fde68a';
+      ctx.beginPath(); ctx.arc(stemX - 9, stemY - 12, 4.5, 0, Math.PI * 2); ctx.fill();
+
+      // Head
+      const headX = torsoX + 8, headY = torsoY - 12;
+      ctx.fillStyle = '#fde68a';
+      ctx.strokeStyle = '#b45309';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(headX, headY, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      // Eyes & friendly smile
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath(); ctx.arc(headX + 5, headY - 2, 2.2, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#b45309';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(headX + 4, headY + 2, 6, 0.15, Math.PI * 0.65); ctx.stroke();
+
+      // Festival Staff Visor Cap (Şenlik Görevlisi Şapkası)
+      ctx.fillStyle = '#dc2626';
+      ctx.beginPath(); ctx.arc(headX, headY - 4, 14.2, Math.PI, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#f59e0b';
+      ctx.beginPath(); ctx.roundRect(headX - 4, headY - 7, 22, 5, 2.5); ctx.fill();
+
+      // Extra bell ring sparkle when triggered
+      if (bounce > 0.1) {
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.arc(stemX - 6, stemY - 18, 8 + bounce * 6, -Math.PI * 0.8, -Math.PI * 0.2); ctx.stroke();
+      }
+
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // PARTİKÜL & KONFETİ SİSTEMİ
+    // =========================================================================
+    function spawnConfetti(x, y, count = 42) {
+      const cols = ['#ef4444', '#f59e0b', '#10b981', '#3b82f6', '#ec4899', '#fde047'];
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 1.8 + Math.random() * 5.2;
+        state.particles.push({
+          x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 3.2,
+          size: 4 + Math.random() * 5, col: cols[i % cols.length],
+          rot: Math.random() * Math.PI, vrot: (Math.random() - 0.5) * 0.25, life: 1,
+        });
+      }
+    }
+    function spawnFloatingNote(x, y) {
+      state.floatingNotes.push({ x: x + (Math.random() - 0.5) * 32, y, vy: -1.5 - Math.random(), life: 1, sym: Math.random() > 0.5 ? '♪' : '♫' });
+    }
+    function spawnFloatingBalloon(x, y) {
+      const cols = ['#ef4444', '#f59e0b', '#ec4899', '#10b981', '#3b82f6'];
+      state.floatingBalloons.push({ x: x + (Math.random() - 0.5) * 44, y, vy: -1.4 - Math.random() * 0.9, life: 1, col: cols[Math.floor(Math.random() * cols.length)] });
+    }
+
+    // =========================================================================
+    // GİRİŞ EKRANI CANLI ANİMASYONU
+    // =========================================================================
+    const introCanvas = document.getElementById('intro-canvas');
+    const introCtx = introCanvas.getContext('2d');
+
+    function drawIntroCanvas(t) {
+      const w = introCanvas.width, h = introCanvas.height;
+      const p = getCanvasPalette();
+      const grad = introCtx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, p.skyTop);
+      grad.addColorStop(1, p.skyBot);
+      introCtx.fillStyle = grad;
+      introCtx.fillRect(0, 0, w, h);
+
+      // Subtle circus tent rays
+      for (let i = 0; i < 12; i++) {
+        introCtx.fillStyle = i % 2 === 0 ? p.tentStripe1 : p.tentStripe2;
+        introCtx.fillRect(i * (w / 12), 0, w / 12, h - 64);
+      }
+
+      // Moving clouds
+      introCtx.fillStyle = p.cloud;
+      for (let i = 0; i < 4; i++) {
+        const cx = ((i * 310 + t * 18) % (w + 180)) - 90;
+        const cy = 62 + (i % 2) * 28;
+        introCtx.beginPath();
+        introCtx.arc(cx, cy, 24, 0, Math.PI * 2);
+        introCtx.arc(cx + 24, cy - 8, 30, 0, Math.PI * 2);
+        introCtx.arc(cx + 52, cy, 22, 0, Math.PI * 2);
+        introCtx.fill();
+      }
+
+      // Stage floor
+      const groundY = h - 62;
+      introCtx.fillStyle = p.stageFloor;
+      introCtx.fillRect(0, groundY, w, 62);
+      introCtx.fillStyle = p.stageEdge;
+      introCtx.fillRect(0, groundY - 4, w, 5);
+
+      drawBunting(introCtx, w, 10, t);
+
+      // Top center LCM pill
+      const L = lcm3(state.a, state.b, state.c);
+      introCtx.save();
+      introCtx.font = '800 16px system-ui, -apple-system, sans-serif';
+      const topTxt = `★ İlk Üçlü Buluşma: ${L}. Dakika`;
+      const topW = Math.max(290, introCtx.measureText(topTxt).width + 44);
+      introCtx.fillStyle = p.light ? 'rgba(220,38,38,0.12)' : 'rgba(248,113,113,0.18)';
+      introCtx.strokeStyle = '#ef4444';
+      introCtx.lineWidth = 2;
+      introCtx.beginPath();
+      introCtx.roundRect((w - topW) / 2, 42, topW, 36, 18);
+      introCtx.fill(); introCtx.stroke();
+      introCtx.fillStyle = p.light ? '#b91c1c' : '#fca5a5';
+      introCtx.textAlign = 'center';
+      introCtx.fillText(topTxt, w / 2, 65);
+      introCtx.restore();
+
+      // 3 Custom Animated Performers!
+      const xs = [200, 540, 880];
+      const ivs = [state.a, state.b, state.c];
+      const cols = ['#10b981', '#2563eb', '#ea580c'];
+      const names = ['Palyaço', 'Flütçü Kız', 'Baloncu'];
+
+      drawJugglingClown(introCtx, xs[0], groundY, 0.96, Math.max(0, Math.sin(t * 2.5)) * 0.25, t);
+      drawUnicycleFluteGirl(introCtx, xs[1], groundY, 1.0, Math.max(0, Math.sin(t * 2.2 + 1)) * 0.2, t);
+      drawBicycleBalloonWorker(introCtx, xs[2], groundY, 0.96, Math.max(0, Math.sin(t * 2.0 + 2)) * 0.2, t);
+
+      for (let i = 0; i < 3; i++) {
+        introCtx.save();
+        introCtx.font = '800 14.5px system-ui, -apple-system, sans-serif';
+        const plateText = `${names[i]} • Her ${ivs[i]} dk`;
+        const pw = Math.max(186, introCtx.measureText(plateText).width + 34);
+        introCtx.fillStyle = cols[i];
+        introCtx.beginPath();
+        introCtx.roundRect(xs[i] - pw / 2, h - 46, pw, 31, 15.5);
+        introCtx.fill();
+        introCtx.fillStyle = '#ffffff';
+        introCtx.textAlign = 'center';
+        introCtx.fillText(plateText, xs[i], h - 25.5);
+        introCtx.restore();
+      }
+    }
+
+    // =========================================================================
+    // ANA OYUN SAHNESİ + ZIPLAMA YAYLARI ÇİZİMİ
+    // =========================================================================
+    const stageCanvas = document.getElementById('stage-canvas');
+    const stageCtx = stageCanvas.getContext('2d');
+
+    function drawStageCanvas(t) {
+      const w = stageCanvas.width, h = stageCanvas.height;
+      const p = getCanvasPalette();
+      const stageH = 292;
+      const groundY = stageH - 48;
+      const arcTop = stageH;
+      const arcH = h - stageH;
+
+      // Sky
+      const sky = stageCtx.createLinearGradient(0, 0, 0, stageH);
+      sky.addColorStop(0, p.skyTop);
+      sky.addColorStop(1, p.skyBot);
+      stageCtx.fillStyle = sky;
+      stageCtx.fillRect(0, 0, w, stageH);
+
+      // Subtle carnival stripes
+      for (let i = 0; i < 12; i++) {
+        stageCtx.fillStyle = i % 2 === 0 ? p.tentStripe1 : p.tentStripe2;
+        stageCtx.fillRect(i * (w / 12), 0, w / 12, groundY);
+      }
+
+      // Clouds
+      stageCtx.fillStyle = p.cloud;
+      for (let i = 0; i < 4; i++) {
+        const cx = ((i * 330 + t * 14) % (w + 160)) - 80;
+        const cy = 54 + (i % 2) * 26;
+        stageCtx.beginPath();
+        stageCtx.arc(cx, cy, 20, 0, Math.PI * 2);
+        stageCtx.arc(cx + 22, cy - 6, 26, 0, Math.PI * 2);
+        stageCtx.arc(cx + 46, cy, 18, 0, Math.PI * 2);
+        stageCtx.fill();
+      }
+
+      // Spotlights on collisions
+      const mNow = state.currentMin;
+      const hitA = mNow > 0 && mNow % state.a === 0;
+      const hitB = mNow > 0 && mNow % state.b === 0;
+      const hitC = mNow > 0 && mNow % state.c === 0;
+      const hitCount = (hitA ? 1 : 0) + (hitB ? 1 : 0) + (hitC ? 1 : 0);
+
+      const bx = [210, 560, 910];
+      if (hitCount >= 2 && (state.charBounce[0] > 0.08 || state.charBounce[1] > 0.08 || state.charBounce[2] > 0.08)) {
+        const beamCol = hitCount === 3 ? 'rgba(239, 68, 68, 0.22)' : 'rgba(59, 130, 246, 0.20)';
+        [hitA, hitB, hitC].forEach((hit, i) => {
+          if (!hit) return;
+          stageCtx.save();
+          stageCtx.fillStyle = beamCol;
+          stageCtx.beginPath();
+          stageCtx.moveTo(bx[i], 0);
+          stageCtx.lineTo(bx[i] - 108, groundY + 4);
+          stageCtx.lineTo(bx[i] + 108, groundY + 4);
+          stageCtx.closePath();
+          stageCtx.fill();
+          stageCtx.restore();
+        });
+      }
+
+      // Stage floor
+      stageCtx.fillStyle = p.stageFloor;
+      stageCtx.fillRect(0, groundY, w, stageH - groundY);
+      stageCtx.fillStyle = p.stageEdge;
+      stageCtx.fillRect(0, groundY - 4, w, 5);
+
+      drawBunting(stageCtx, w, 10, t);
+
+      // Draw 3 full-body animated characters!
+      const ivs = [state.a, state.b, state.c];
+      const names = ['Palyaço', 'Flütçü Kız', 'Baloncu'];
+      const cols = ['#10b981', '#2563eb', '#ea580c'];
+      const hits = [hitA, hitB, hitC];
+
+      for (let i = 0; i < 3; i++) {
+        if (hits[i] && mNow > 0) {
+          stageCtx.save();
+          stageCtx.fillStyle = hitCount === 3 ? 'rgba(239,68,68,0.28)' : (hitCount === 2 ? 'rgba(59,130,246,0.25)' : 'rgba(16,185,129,0.22)');
+          stageCtx.beginPath();
+          stageCtx.ellipse(bx[i], groundY + 2, 76, 14, 0, 0, Math.PI * 2);
+          stageCtx.fill();
+          stageCtx.restore();
+        }
+      }
+
+      drawJugglingClown(stageCtx, bx[0], groundY, 0.94, state.charBounce[0], t);
+      drawUnicycleFluteGirl(stageCtx, bx[1], groundY, 0.98, state.charBounce[1], t);
+      drawBicycleBalloonWorker(stageCtx, bx[2], groundY, 0.94, state.charBounce[2], t);
+
+      // Character status pills (dynamically measured)
+      for (let i = 0; i < 3; i++) {
+        const nextIn = mNow === 0 ? ivs[i] : (ivs[i] - (mNow % ivs[i]));
+        const label = mNow === 0 ? `0. dk BAŞLA!` : (hits[i] ? `SAHNEDE! (${mNow}. dk)` : `${nextIn} dk kaldı`);
+        const fullLbl = `${names[i]} (${ivs[i]} dk) • ${label}`;
+        stageCtx.save();
+        stageCtx.font = '800 13px system-ui, -apple-system, sans-serif';
+        const pillW = Math.max(210, stageCtx.measureText(fullLbl).width + 32);
+        stageCtx.fillStyle = hits[i] ? cols[i] : p.boothBg;
+        stageCtx.strokeStyle = cols[i];
+        stageCtx.lineWidth = 2.2;
+        stageCtx.beginPath();
+        stageCtx.roundRect(bx[i] - pillW / 2, stageH - 38, pillW, 29, 14.5);
+        stageCtx.fill(); stageCtx.stroke();
+        stageCtx.fillStyle = hits[i] ? '#ffffff' : p.textMain;
+        stageCtx.textAlign = 'center';
+        stageCtx.fillText(fullLbl, bx[i], stageH - 19);
+        stageCtx.restore();
+      }
+
+      // Floating notes, balloons & confetti
+      for (const n of state.floatingNotes) {
+        stageCtx.save();
+        stageCtx.globalAlpha = Math.max(0, n.life);
+        stageCtx.fillStyle = '#2563eb';
+        stageCtx.font = '900 22px system-ui, sans-serif';
+        stageCtx.fillText(n.sym, n.x, n.y);
+        stageCtx.restore();
+      }
+      for (const bl of state.floatingBalloons) {
+        stageCtx.save();
+        stageCtx.globalAlpha = Math.max(0, bl.life);
+        stageCtx.strokeStyle = '#64748b';
+        stageCtx.lineWidth = 1.2;
+        stageCtx.beginPath(); stageCtx.moveTo(bl.x, bl.y + 12); stageCtx.lineTo(bl.x, bl.y + 26); stageCtx.stroke();
+        stageCtx.fillStyle = bl.col;
+        stageCtx.beginPath(); stageCtx.ellipse(bl.x, bl.y, 10, 13, 0, 0, Math.PI * 2); stageCtx.fill();
+        stageCtx.restore();
+      }
+      for (const pt of state.particles) {
+        stageCtx.save();
+        stageCtx.globalAlpha = Math.max(0, pt.life);
+        stageCtx.translate(pt.x, pt.y);
+        stageCtx.rotate(pt.rot);
+        stageCtx.fillStyle = pt.col;
+        stageCtx.fillRect(-pt.size / 2, -pt.size / 2, pt.size, pt.size * 0.65);
+        stageCtx.restore();
+      }
+
+      // Collision Banner (dynamically sized)
+      if (state.activeBanner && state.activeBanner.ttl > 0) {
+        const bn = state.activeBanner;
+        stageCtx.save();
+        stageCtx.globalAlpha = Math.min(1, bn.ttl * 2);
+        stageCtx.font = '900 16.5px system-ui, -apple-system, sans-serif';
+        const bw = Math.max(360, stageCtx.measureText(bn.text).width + 48);
+        const bh = 42, rx = (w - bw) / 2, ry = 38;
+        stageCtx.fillStyle = bn.color;
+        stageCtx.beginPath(); stageCtx.roundRect(rx, ry, bw, bh, 21); stageCtx.fill();
+        stageCtx.fillStyle = '#ffffff';
+        stageCtx.textAlign = 'center';
+        stageCtx.fillText(bn.text, w / 2, ry + 26.5);
+        stageCtx.restore();
+      }
+
+      // --- 2. CANLI ZIPLAMA YAYLARI GRAFİĞİ (ALT BÖLÜM) ---
+      stageCtx.fillStyle = p.arcBg;
+      stageCtx.fillRect(0, arcTop, w, arcH);
+      stageCtx.strokeStyle = p.boothBorder;
+      stageCtx.lineWidth = 1.5;
+      stageCtx.beginPath(); stageCtx.moveTo(0, arcTop); stageCtx.lineTo(w, arcTop); stageCtx.stroke();
+
+      const padL = 78, padR = 32;
+      const lineY = arcTop + arcH - 42;
+      const usableW = w - padL - padR;
+      const maxM = state.limit;
+      const xOf = (m) => padL + (m / maxM) * usableW;
+
+      stageCtx.fillStyle = p.textSub;
+      stageCtx.font = '800 13px system-ui, -apple-system, sans-serif';
+      stageCtx.textAlign = 'left';
+      stageCtx.fillText(`CANLI ORTAK KAT ZIPLAMA YAYLARI (0 → ${maxM} dk)`, 18, arcTop + 22);
+
+      stageCtx.textAlign = 'right';
+      stageCtx.fillStyle = '#10b981'; stageCtx.fillText(`● Palyaço (${state.a})`, w - 275, arcTop + 22);
+      stageCtx.fillStyle = '#2563eb'; stageCtx.fillText(`● Flütçü Kız (${state.b})`, w - 140, arcTop + 22);
+      stageCtx.fillStyle = '#ea580c'; stageCtx.fillText(`● Baloncu (${state.c})`, w - 20, arcTop + 22);
+
+      const tickStep = maxM <= 36 ? 2 : (maxM <= 72 ? 6 : 10);
+      for (let m = 0; m <= maxM; m += tickStep) {
+        const x = xOf(m);
+        stageCtx.strokeStyle = p.gridLine;
+        stageCtx.lineWidth = 1;
+        stageCtx.beginPath(); stageCtx.moveTo(x, arcTop + 34); stageCtx.lineTo(x, lineY); stageCtx.stroke();
+        stageCtx.fillStyle = p.textSub;
+        stageCtx.font = '700 12px system-ui, sans-serif';
+        stageCtx.textAlign = 'center';
+        stageCtx.fillText(String(m), x, lineY + 19);
+      }
+
+      stageCtx.strokeStyle = p.axisLine;
+      stageCtx.lineWidth = 2.5;
+      stageCtx.beginPath(); stageCtx.moveTo(padL, lineY); stageCtx.lineTo(w - padR, lineY); stageCtx.stroke();
+
+      // Animated Jump Arcs
+      const arcHeights = [42, 76, 110];
+      const curP = Math.min(state.progress, maxM);
+      for (let idx = 0; idx < 3; idx++) {
+        const iv = ivs[idx], col = cols[idx], ah = arcHeights[idx];
+        stageCtx.strokeStyle = col;
+        stageCtx.lineWidth = 2.8;
+        stageCtx.lineCap = 'round';
+        for (let st = 0; st + iv <= maxM; st += iv) {
+          if (st >= curP) break;
+          const end = st + iv;
+          const frac = Math.min(1, (curP - st) / iv);
+          const x1 = xOf(st), x2 = xOf(end);
+          const xm = (x1 + x2) / 2, ym = lineY - ah;
+          stageCtx.beginPath();
+          for (let s = 0; s <= 18; s++) {
+            const u = (s / 18) * frac;
+            const qx = (1 - u) * (1 - u) * x1 + 2 * (1 - u) * u * xm + u * u * x2;
+            const qy = (1 - u) * (1 - u) * lineY + 2 * (1 - u) * u * ym + u * u * lineY;
+            if (s === 0) stageCtx.moveTo(qx, qy); else stageCtx.lineTo(qx, qy);
+          }
+          stageCtx.stroke();
+          if (frac >= 0.999) {
+            stageCtx.fillStyle = col;
+            stageCtx.beginPath(); stageCtx.arc(x2, lineY, 4, 0, Math.PI * 2); stageCtx.fill();
+          }
+        }
+      }
+
+      // Discovered collision pins
+      for (let m = 1; m <= state.currentMin; m++) {
+        const cHit = (m % state.a === 0 ? 1 : 0) + (m % state.b === 0 ? 1 : 0) + (m % state.c === 0 ? 1 : 0);
+        if (cHit === 2) {
+          const x = xOf(m);
+          stageCtx.fillStyle = '#2563eb';
+          stageCtx.beginPath();
+          stageCtx.moveTo(x, lineY - 12); stageCtx.lineTo(x - 7, lineY + 2); stageCtx.lineTo(x + 7, lineY + 2);
+          stageCtx.closePath(); stageCtx.fill();
+          stageCtx.fillStyle = p.light ? '#1d4ed8' : '#93c5fd';
+          stageCtx.font = '800 12px system-ui, sans-serif';
+          stageCtx.textAlign = 'center';
+          stageCtx.fillText(`${m}`, x, lineY + 34);
+        } else if (cHit === 3) {
+          const x = xOf(m);
+          stageCtx.fillStyle = '#dc2626';
+          stageCtx.beginPath(); stageCtx.arc(x, lineY, 11, 0, Math.PI * 2); stageCtx.fill();
+          stageCtx.fillStyle = '#ffffff';
+          stageCtx.font = '900 13px system-ui, sans-serif';
+          stageCtx.textAlign = 'center';
+          stageCtx.fillText('★', x, lineY + 4.5);
+          stageCtx.fillStyle = '#dc2626';
+          stageCtx.beginPath(); stageCtx.roundRect(x - 19, lineY + 22, 38, 17, 6); stageCtx.fill();
+          stageCtx.fillStyle = '#ffffff';
+          stageCtx.font = '800 12px system-ui, sans-serif';
+          stageCtx.fillText(`${m}`, x, lineY + 34.5);
+        }
+      }
+
+      // Live Playhead
+      const curX = xOf(curP);
+      stageCtx.strokeStyle = '#ef4444';
+      stageCtx.lineWidth = 2;
+      stageCtx.setLineDash([4, 3]);
+      stageCtx.beginPath(); stageCtx.moveTo(curX, arcTop + 32); stageCtx.lineTo(curX, lineY + 6); stageCtx.stroke();
+      stageCtx.setLineDash([]);
+      stageCtx.fillStyle = '#ef4444';
+      stageCtx.beginPath(); stageCtx.arc(curX, arcTop + 34, 5.5, 0, Math.PI * 2); stageCtx.fill();
+    }
+
+    // =========================================================================
+    // ANİMASYON DÖNGÜSÜ
+    // =========================================================================
+    let lastTs = 0;
+
+    function triggerMinuteEvent(m) {
+      if (m <= 0) return;
+      const hitA = m % state.a === 0, hitB = m % state.b === 0, hitC = m % state.c === 0;
+      const cnt = (hitA ? 1 : 0) + (hitB ? 1 : 0) + (hitC ? 1 : 0);
+
+      const bx = [210, 560, 910];
+      if (hitA) state.charBounce[0] = 1;
+      if (hitB) { state.charBounce[1] = 1; spawnFloatingNote(bx[1] + 28, 130); spawnFloatingNote(bx[1] + 40, 112); }
+      if (hitC) { state.charBounce[2] = 1; spawnFloatingBalloon(bx[2] - 20, 125); spawnFloatingBalloon(bx[2] + 10, 110); }
+
+      if (cnt === 1) {
+        AudioEngine.single(hitA ? 0 : (hitB ? 1 : 2));
+      } else if (cnt === 2) {
+        AudioEngine.doubleHit();
+        spawnConfetti(560, 110, 18);
+        const who = [hitA ? `Palyaço(${state.a})` : null, hitB ? `Flütçü(${state.b})` : null, hitC ? `Baloncu(${state.c})` : null].filter(Boolean).join(' + ');
+        state.activeBanner = { text: `▲ ${m}. dk — İKİLİ ÇAKIŞMA! (${who})`, color: '#2563eb', ttl: 1.5 };
+      } else if (cnt === 3) {
+        AudioEngine.tripleHit();
+        spawnConfetti(210, 115, 22);
+        spawnConfetti(560, 95, 36);
+        spawnConfetti(910, 115, 22);
+        state.activeBanner = { text: `★ ${m}. dk — BÜYÜK ÜÇLÜ BULUŞMA!`, color: '#dc2626', ttl: 2.3 };
+      }
+
+      if (state.mode === 'catch' && m >= 2) {
+        const prev = m - 2;
+        const pCnt = (prev % state.a === 0 ? 1 : 0) + (prev % state.b === 0 ? 1 : 0) + (prev % state.c === 0 ? 1 : 0);
+        if (pCnt >= 2 && !state.caughtMinutes.has(prev) && !state.missedMinutes.has(prev)) {
+          state.missedMinutes.add(prev);
+          state.combo = 0;
+          state.hearts = Math.max(0, state.hearts - 1);
+          showToast(`Kaçtı! ${prev}. dk (${pCnt === 3 ? '★ Üçlü' : '▲ İkili'}) yakalanamadı.`, 'text-rose-600 dark:text-rose-400');
+          updateHud();
+          if (state.hearts <= 0) {
+            state.playing = false;
+            updatePlayBtn();
+            showFinishModal(false);
+          }
+        }
+      }
+      updateHud();
+      updateTimelineHighlight();
+    }
+
+    function loop(ts) {
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+      state.clockTime += dt;
+
+      if (state.screen === 'start') {
+        drawIntroCanvas(state.clockTime);
+      } else {
+        for (let i = 0; i < 3; i++) state.charBounce[i] = Math.max(0, state.charBounce[i] - dt * 2.0);
+        if (state.activeBanner) state.activeBanner.ttl = Math.max(0, state.activeBanner.ttl - dt);
+
+        for (const pt of state.particles) { pt.x += pt.vx; pt.y += pt.vy; pt.vy += 0.16; pt.rot += pt.vrot; pt.life -= dt * 0.9; }
+        state.particles = state.particles.filter(pt => pt.life > 0);
+        for (const n of state.floatingNotes) { n.y += n.vy; n.life -= dt * 0.85; }
+        state.floatingNotes = state.floatingNotes.filter(n => n.life > 0);
+        for (const bl of state.floatingBalloons) { bl.y += bl.vy; bl.life -= dt * 0.65; }
+        state.floatingBalloons = state.floatingBalloons.filter(bl => bl.life > 0);
+
+        if (state.playing) {
+          const baseRate = state.mode === 'catch' ? 1.85 : 3.4;
+          state.progress = Math.min(state.limit, state.progress + dt * baseRate * state.speed);
+          const nextInt = Math.floor(state.progress);
+          while (state.currentMin < nextInt) {
+            state.currentMin++;
+            triggerMinuteEvent(state.currentMin);
+            if (!state.playing) break;
+          }
+          if (state.progress >= state.limit && state.playing) {
+            state.playing = false;
+            updatePlayBtn();
+            if (state.mode === 'catch') showFinishModal(true);
+            else if (state.mode === 'mission' && state.missionPendingVerify) state.missionPendingVerify = false;
+          }
+        }
+        drawStageCanvas(state.clockTime);
+      }
+      requestAnimationFrame(loop);
+    }
+
+    // =========================================================================
+    // ÇAKIŞMA YAKALAMA & GÖREV MODU
+    // =========================================================================
+    function attemptCatch(expectedCount) {
+      AudioEngine.unlockAndStartIfEnabled();
+      if (state.mode !== 'catch' || !state.playing) return;
+      const candidates = [state.currentMin, state.currentMin - 1, state.currentMin + 1]
+        .filter(m => m >= 1 && m <= state.limit && !state.caughtMinutes.has(m));
+      let matched = null;
+      for (const m of candidates) {
+        const cnt = (m % state.a === 0 ? 1 : 0) + (m % state.b === 0 ? 1 : 0) + (m % state.c === 0 ? 1 : 0);
+        if (cnt === expectedCount) { matched = m; break; }
+      }
+      if (matched !== null) {
+        state.caughtMinutes.add(matched);
+        state.combo++;
+        state.maxCombo = Math.max(state.maxCombo, state.combo);
+        const pts = (expectedCount === 3 ? 30 : 15) + state.combo * 5;
+        state.score += pts;
+        AudioEngine.good();
+        spawnConfetti(560, 115, expectedCount === 3 ? 45 : 22);
+        showToast(`+${pts} Puan! ${matched}. dk ${expectedCount === 3 ? '★ Üçlü' : '▲ İkili'} yakalandı! (Kombo ×${state.combo})`, 'text-emerald-600 dark:text-emerald-400');
+      } else {
+        state.combo = 0;
+        state.hearts = Math.max(0, state.hearts - 1);
+        AudioEngine.wrong();
+        showToast(`Yanlış an! ${state.currentMin}. dakikada ${expectedCount === 3 ? 'üçlü' : 'ikili'} çakışma yok.`, 'text-rose-600 dark:text-rose-400');
+        if (state.hearts <= 0) {
+          state.playing = false;
+          updatePlayBtn();
+          showFinishModal(false);
+        }
+      }
+      updateHud();
+    }
+
+    function showToast(msg, cls) {
+      const el = document.getElementById('catch-toast');
+      el.className = 'text-xs font-extrabold min-h-[18px] ' + cls;
+      el.textContent = msg;
+    }
+
+    function renderMission() {
+      const m = MISSIONS[state.missionIdx];
+      state.a = m.a; state.b = m.b; state.c = m.c; state.limit = m.limit;
+      state.missionSelectedMulti.clear();
+      resetRun(false);
+      syncQuickSelects();
+      updateMathCards();
+      buildTimelineStrip();
+
+      document.getElementById('mission-badge').textContent = `GÖREV ${state.missionIdx + 1} / ${MISSIONS.length}`;
+      document.getElementById('mission-title').textContent = m.title;
+      document.getElementById('mission-desc').textContent = m.desc;
+
+      const dots = document.getElementById('mission-dots');
+      dots.innerHTML = '';
+      MISSIONS.forEach((_, i) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold border ' + (
+          i === state.missionIdx
+            ? 'bg-blue-600 text-white border-blue-600'
+            : (state.missionSolved[i]
+                ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-500/50'
+                : 'bg-[var(--background)] text-[var(--muted-foreground)] border-[var(--border)]')
+        );
+        b.textContent = state.missionSolved[i] ? `✓ ${i + 1}` : `${i + 1}`;
+        b.onclick = () => { AudioEngine.click(); state.missionIdx = i; renderMission(); };
+        dots.appendChild(b);
+      });
+
+      const fb = document.getElementById('mission-feedback');
+      fb.className = 'hidden rounded-xl p-3 text-xs sm:text-sm font-semibold';
+      fb.textContent = '';
+
+      const box = document.getElementById('mission-choices');
+      box.innerHTML = '';
+
+      if (m.type === 'single') {
+        m.choices.forEach(ch => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn-arcade px-3.5 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs sm:text-sm font-extrabold text-[var(--foreground)]';
+          btn.textContent = ch;
+          btn.onclick = () => {
+            AudioEngine.unlockAndStartIfEnabled();
+            if (ch === m.correct) {
+              state.missionSolved[state.missionIdx] = true;
+              state.score += 50;
+              AudioEngine.tripleHit();
+              showMissionFeedback(true, m.explainOk);
+              state.playing = true;
+              state.missionPendingVerify = true;
+              updatePlayBtn(); updateHud(); renderMissionDotsOnly();
+            } else {
+              AudioEngine.wrong();
+              showMissionFeedback(false, m.explainBad);
+            }
+          };
+          box.appendChild(btn);
+        });
+      } else if (m.type === 'multi') {
+        m.choices.forEach(ch => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'num-pill px-3.5 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs sm:text-sm font-extrabold text-[var(--foreground)]';
+          btn.textContent = ch;
+          btn.onclick = () => {
+            AudioEngine.unlockAndStartIfEnabled();
+            AudioEngine.click();
+            if (state.missionSelectedMulti.has(ch)) {
+              state.missionSelectedMulti.delete(ch);
+              btn.className = 'num-pill px-3.5 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs sm:text-sm font-extrabold text-[var(--foreground)]';
+            } else {
+              state.missionSelectedMulti.add(ch);
+              btn.className = 'num-pill px-3.5 py-2 rounded-xl border-2 border-blue-500 bg-blue-500/20 text-xs sm:text-sm font-extrabold text-blue-700 dark:text-blue-300';
+            }
+          };
+          box.appendChild(btn);
+        });
+        const checkBtn = document.createElement('button');
+        checkBtn.type = 'button';
+        checkBtn.className = 'btn-arcade px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-extrabold';
+        checkBtn.textContent = '✓ Cevabı Kontrol Et';
+        checkBtn.onclick = () => {
+          const sel = Array.from(state.missionSelectedMulti).sort().join(',');
+          const cor = [...m.correctSet].sort().join(',');
+          if (sel === cor) {
+            state.missionSolved[state.missionIdx] = true;
+            state.score += 50;
+            AudioEngine.tripleHit();
+            showMissionFeedback(true, m.explainOk);
+            state.playing = true;
+            updatePlayBtn(); updateHud(); renderMissionDotsOnly();
+          } else {
+            AudioEngine.wrong();
+            showMissionFeedback(false, m.explainBad);
+          }
+        };
+        box.appendChild(checkBtn);
+      } else if (m.type === 'step5') {
+        m.choices.forEach(num => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn-arcade px-3.5 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs sm:text-sm font-extrabold text-[var(--foreground)]';
+          btn.textContent = `${num} dk`;
+          btn.onclick = () => {
+            AudioEngine.unlockAndStartIfEnabled();
+            state.a = 6; state.b = num; state.c = 12; state.limit = 72;
+            syncQuickSelects(); updateMathCards(); buildTimelineStrip();
+            resetRun(true);
+            const firstTriple = lcm3(6, num, 12);
+            if (num === 9) {
+              state.missionSolved[state.missionIdx] = true;
+              state.score += 60;
+              AudioEngine.tripleHit();
+              showMissionFeedback(true, m.explainOk);
+              renderMissionDotsOnly();
+            } else if (num === 6 || num === 12) {
+              AudioEngine.wrong();
+              showMissionFeedback(false, `⚠ Tuzak yakalandı! ${num} dk, 36’yı bölse de 6, ${num} ve 12 dk’lık etkinlikler İLK KEZ 36’da değil, 12. dakikada buluşuyor! Sahneye bak!`);
+            } else {
+              AudioEngine.wrong();
+              showMissionFeedback(false, `✗ ${num} dk elendi! 36 sayısı ${num}’e tam bölünmez; bu sayı seçilirse ilk üçlü buluşma ${firstTriple}. dakikada olur. Başka bir sayı dene!`);
+            }
+            updateHud();
+          };
+          box.appendChild(btn);
+        });
+      }
+    }
+
+    function renderMissionDotsOnly() {
+      Array.from(document.getElementById('mission-dots').children).forEach((el, i) => {
+        el.textContent = state.missionSolved[i] ? `✓ ${i + 1}` : `${i + 1}`;
+      });
+    }
+
+    function showMissionFeedback(ok, text) {
+      const fb = document.getElementById('mission-feedback');
+      fb.className = 'rounded-xl p-3 text-xs sm:text-sm font-semibold flex flex-wrap items-center justify-between gap-2 ' + (
+        ok
+          ? 'bg-emerald-500/15 border border-emerald-500/40 text-emerald-800 dark:text-emerald-200'
+          : 'bg-rose-500/15 border border-rose-500/40 text-rose-800 dark:text-rose-200'
+      );
+      fb.innerHTML = `<span>${text}</span>`;
+      if (ok && state.missionIdx < MISSIONS.length - 1) {
+        const next = document.createElement('button');
+        next.type = 'button';
+        next.className = 'btn-arcade px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-extrabold';
+        next.textContent = 'Sonraki Görev →';
+        next.onclick = () => { AudioEngine.click(); state.missionIdx++; renderMission(); };
+        fb.appendChild(next);
+      } else if (ok && state.missionIdx === MISSIONS.length - 1) {
+        const fin = document.createElement('button');
+        fin.type = 'button';
+        fin.className = 'btn-arcade px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-extrabold';
+        fin.textContent = '🏆 Görevleri Bitir';
+        fin.onclick = () => showFinishModal(true);
+        fb.appendChild(fin);
+      }
+    }
+
+    // =========================================================================
+    // UI SENKRONİZASYONU & ZAMAN ÇİZELGESİ
+    // =========================================================================
+    function buildNumberPickers() {
+      const configs = [
+        { id: 'picker-a', key: 'a', valId: 'val-a', activeCls: 'bg-emerald-600 text-white border-emerald-600' },
+        { id: 'picker-b', key: 'b', valId: 'val-b', activeCls: 'bg-blue-600 text-white border-blue-600' },
+        { id: 'picker-c', key: 'c', valId: 'val-c', activeCls: 'bg-amber-600 text-white border-amber-600' },
+      ];
+      configs.forEach(cfg => {
+        const wrap = document.getElementById(cfg.id);
+        wrap.innerHTML = '';
+        for (let n = 2; n <= 15; n++) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = n;
+          const isAct = state[cfg.key] === n;
+          btn.className = 'num-pill w-8 h-8 rounded-lg text-xs font-extrabold border tabular-nums ' + (
+            isAct ? cfg.activeCls : 'border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]'
+          );
+          btn.onclick = () => {
+            AudioEngine.unlockAndStartIfEnabled();
+            AudioEngine.click();
+            state[cfg.key] = n;
+            document.getElementById(cfg.valId).textContent = n;
+            buildNumberPickers();
+            updateIntroPreview();
+            syncAudioUI();
+          };
+          wrap.appendChild(btn);
+        }
+        document.getElementById(cfg.valId).textContent = state[cfg.key];
+      });
+    }
+
+    function updateIntroPreview() {
+      const info = analyzeScenario(state.a, state.b, state.c, state.limit);
+      document.getElementById('intro-math-preview').innerHTML =
+        `Seçilen: <strong>${state.a}, ${state.b}, ${state.c} dk</strong> • İlk Üçlü: <strong class="text-rose-600 dark:text-rose-400">${info.lcmAll}. dk</strong> • ${state.limit} dk içinde <strong>${info.triples.length} üçlü</strong>, <strong>${info.doubles.length} ikili</strong> çakışma`;
+
+      document.querySelectorAll('.limit-btn').forEach(btn => {
+        const isAct = Number(btn.dataset.limit) === state.limit;
+        btn.className = 'limit-btn num-pill px-2.5 py-1 rounded-lg text-xs font-bold border ' + (
+          isAct ? 'bg-emerald-600 text-white border-emerald-600' : 'border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]'
+        );
+      });
+    }
+
+    function syncQuickSelects() {
+      ['a', 'b', 'c'].forEach(k => {
+        const sel = document.getElementById('sel-' + k);
+        if (!sel.options.length) {
+          for (let n = 2; n <= 15; n++) {
+            const opt = document.createElement('option');
+            opt.value = n; opt.textContent = n + ' dk';
+            sel.appendChild(opt);
+          }
+        }
+        sel.value = String(state[k]);
+      });
+    }
+
+    function updateMathCards() {
+      const info = analyzeScenario(state.a, state.b, state.c, state.limit);
+      document.getElementById('stat-doubles').textContent =
+        info.doubles.length
+          ? info.doubles.map(d => `${d.m}. dk`).join(', ') + ` (${info.doubles.length} kez)`
+          : `İlk ${state.limit} dakikada ikili çakışma yok.`;
+      document.getElementById('stat-triples').textContent =
+        info.triples.length
+          ? info.triples.map(m => `${m}. dk ★`).join(', ') + ` (${info.triples.length} kez)`
+          : `İlk ${state.limit} dakikada üçlü çakışma yok (${info.lcmAll} > ${state.limit}).`;
+      const fitTxt = info.lcmAll <= state.limit ? `${info.lcmAll} ≤ ${state.limit} → Sınır içinde VAR!` : `${info.lcmAll} > ${state.limit} → Sınır dışında!`;
+      document.getElementById('stat-lcm').textContent = `En Küçük Ortak Kat: ${info.lcmAll}. dk • ${fitTxt}`;
+    }
+
+    function buildTimelineStrip() {
+      const wrap = document.getElementById('timeline-strip');
+      const row = document.createElement('div');
+      row.className = 'flex gap-1 min-w-max py-1';
+      for (let m = 0; m <= state.limit; m++) {
+        const hitA = m > 0 && m % state.a === 0, hitB = m > 0 && m % state.b === 0, hitC = m > 0 && m % state.c === 0;
+        const cnt = (hitA ? 1 : 0) + (hitB ? 1 : 0) + (hitC ? 1 : 0);
+        const cell = document.createElement('button');
+        cell.type = 'button'; cell.dataset.min = m;
+        let bg = 'bg-[var(--background)] border-[var(--border)] text-[var(--muted-foreground)]', sym = '·';
+        if (m === 0) { bg = 'bg-slate-500/20 border-slate-500/40 text-[var(--foreground)]'; sym = '▶'; }
+        else if (cnt === 3) { bg = 'bg-rose-500/20 border-rose-500 text-rose-700 dark:text-rose-300'; sym = '★'; }
+        else if (cnt === 2) { bg = 'bg-blue-500/20 border-blue-500 text-blue-700 dark:text-blue-300'; sym = '▲'; }
+        else if (cnt === 1) { bg = 'bg-emerald-500/15 border-emerald-500/40 text-emerald-700 dark:text-emerald-300'; sym = '●'; }
+        cell.className = `timeline-cell w-9 py-1 rounded-lg border text-center flex flex-col items-center justify-center transition-transform hover:scale-105 ${bg}`;
+        cell.innerHTML = `<span class="text-xs font-extrabold tabular-nums leading-tight">${m}</span><span class="text-xs font-black leading-tight">${sym}</span>`;
+        cell.onclick = () => {
+          AudioEngine.unlockAndStartIfEnabled();
+          AudioEngine.click();
+          state.playing = false; state.currentMin = m; state.progress = m;
+          updatePlayBtn(); triggerMinuteEvent(m); syncAudioUI();
+        };
+        row.appendChild(cell);
+      }
+      wrap.innerHTML = ''; wrap.appendChild(row);
+      updateTimelineHighlight();
+    }
+
+    function updateTimelineHighlight() {
+      document.querySelectorAll('.timeline-cell').forEach(el => {
+        if (Number(el.dataset.min) === state.currentMin) {
+          el.style.outline = '2.5px solid #ef4444'; el.style.outlineOffset = '1px';
+        } else { el.style.outline = 'none'; }
+      });
+    }
+
+    function updateHud() {
+      document.getElementById('hud-minute').textContent = state.currentMin;
+      document.getElementById('hud-limit').textContent = state.limit;
+      document.getElementById('hud-intervals').textContent =
+        `Palyaço ${state.a} dk • Flütçü Kız ${state.b} dk • Baloncu ${state.c} dk | Süre: ${state.limit} dk`;
+      document.getElementById('hud-score').textContent = state.score;
+      document.getElementById('hud-combo').textContent = state.combo;
+      document.getElementById('hud-hearts').textContent = '❤️'.repeat(state.hearts) + '🖤'.repeat(Math.max(0, 3 - state.hearts));
+    }
+
+    function updatePlayBtn() {
+      document.getElementById('btn-play-pause').textContent =
+        state.playing ? '⏸ Duraklat' : (state.currentMin >= state.limit ? '↺ Yeniden Başlat' : '▶ Başlat');
+    }
+
+    function updateSpeedBtns() {
+      document.querySelectorAll('.speed-btn').forEach(b => {
+        const act = Number(b.dataset.speed) === state.speed;
+        b.className = 'speed-btn num-pill px-2.5 py-1 rounded-lg text-xs font-bold border ' + (
+          act ? 'bg-blue-600 text-white border-blue-600' : 'border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]'
+        );
+      });
+    }
+
+    function syncAudioUI() {
+      const mOn = AudioEngine.musicEnabled;
+      const sOn = AudioEngine.sfxEnabled;
+
+      const mi = document.getElementById('music-icon-intro');
+      const mp = document.getElementById('music-icon-play');
+      mi.textContent = mOn ? '🎵' : '🔇';
+      mp.textContent = mOn ? '🎵' : '🔇';
+      mi.classList.toggle('music-pulse', AudioEngine.musicPlaying);
+      mp.classList.toggle('music-pulse', AudioEngine.musicPlaying);
+
+      document.getElementById('music-label-intro').textContent = mOn ? 'Karnaval Müziği: Açık' : 'Karnaval Müziği: Kapalı';
+      document.getElementById('music-label-play').textContent = mOn ? 'Müzik Açık' : 'Müzik Kapalı';
+
+      const bIntro = document.getElementById('btn-music-intro');
+      const bPlay = document.getElementById('btn-music-play');
+      const onCls = 'border-amber-500/50 bg-amber-500/15 text-amber-700 dark:text-amber-300';
+      const offCls = 'border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)]';
+      bIntro.className = `btn-arcade px-3.5 py-2 rounded-xl border text-xs font-extrabold flex items-center gap-1.5 ${mOn ? onCls : offCls}`;
+      bPlay.className = `btn-arcade px-2.5 py-1.5 rounded-xl border text-xs font-extrabold flex items-center gap-1 ${mOn ? onCls : offCls}`;
+
+      document.getElementById('sfx-icon-intro').textContent = sOn ? '🔊' : '🔇';
+      document.getElementById('sfx-label-intro').textContent = sOn ? 'Efekt: Açık' : 'Efekt: Kapalı';
+      document.getElementById('sfx-icon-play').textContent = sOn ? '🔊' : '🔇';
+    }
+
+    function resetRun(autoPlay = false) {
+      state.currentMin = 0; state.progress = 0; state.playing = autoPlay;
+      state.caughtMinutes.clear(); state.missedMinutes.clear();
+      state.activeBanner = null; state.charBounce = [0.6, 0.6, 0.6];
+      if (state.mode === 'catch') {
+        state.score = 0; state.combo = 0; state.maxCombo = 0; state.hearts = 3;
+        showToast('Hazır! İkili (▲) veya Üçlü (★) çakışma anında doğru tuşa bas!', 'text-[var(--muted-foreground)]');
+      }
+      updateHud(); updatePlayBtn(); updateTimelineHighlight();
+    }
+
+    function enterMode(mode) {
+      AudioEngine.unlockAndStartIfEnabled();
+      AudioEngine.click();
+      syncAudioUI();
+      state.mode = mode; state.screen = 'play';
+      document.getElementById('screen-start').classList.add('hidden');
+      document.getElementById('screen-play').classList.remove('hidden');
+      document.getElementById('modal-finish').classList.add('hidden');
+
+      const titles = {
+        catch: '🎮 Çakışma Avı — Canlı Karnaval Oyunu',
+        mission: '🏆 Proje Görevleri (Adım 1–5)',
+        watch: '🎪 Şenlik Sahnesi — Canlı Animasyon'
+      };
+      document.getElementById('hud-mode-title').textContent = titles[mode];
+      document.getElementById('catch-bar').classList.toggle('hidden', mode !== 'catch');
+      document.getElementById('mission-panel').classList.toggle('hidden', mode !== 'mission');
+      document.getElementById('hud-score-wrap').classList.toggle('hidden', mode === 'watch');
+      document.getElementById('quick-num-bar').classList.toggle('hidden', mode === 'mission');
+
+      syncQuickSelects(); updateSpeedBtns();
+      if (mode === 'mission') { state.score = 0; state.missionIdx = 0; renderMission(); }
+      else { updateMathCards(); buildTimelineStrip(); resetRun(mode === 'watch'); }
+    }
+
+    function showFinishModal(won) {
+      document.getElementById('modal-finish').classList.remove('hidden');
+      const info = analyzeScenario(state.a, state.b, state.c, state.limit);
+      document.getElementById('finish-emoji').textContent = won ? '🏆' : '💪';
+      document.getElementById('finish-title').textContent = won
+        ? (state.mode === 'mission' ? 'Tüm Proje Görevlerini Tamamladın!' : 'Şenlik Tamamlandı!')
+        : 'Canlar Bitti — Tekrar Dene!';
+      document.getElementById('finish-desc').textContent =
+        state.mode === 'mission'
+          ? 'Harika bir matematik şenliği oldu! 6–8–12 dk (24 dk), 6–10–12 dk (60 dk) ve hedef 36 dk için tek doğru olan 9 dk’yı canlı animasyonla kanıtladın!'
+          : `${state.a}, ${state.b} ve ${state.c} dk şenliğinde en küçük ortak kat ${info.lcmAll}. dk! Toplam ${state.caughtMinutes.size} çakışma yakaladın.`;
+      document.getElementById('finish-stats').innerHTML = `
+        <div class="p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)]">
+          <div class="text-[var(--muted-foreground)]">Skor</div>
+          <div class="text-base font-black text-emerald-600 dark:text-emerald-400">⭐ ${state.score}</div>
+        </div>
+        <div class="p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)]">
+          <div class="text-[var(--muted-foreground)]">En İyi Kombo</div>
+          <div class="text-base font-black text-amber-600 dark:text-amber-400">🔥 ×${state.maxCombo}</div>
+        </div>
+        <div class="p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)]">
+          <div class="text-[var(--muted-foreground)]">İlk Üçlü</div>
+          <div class="text-base font-black text-rose-600 dark:text-rose-400">★ ${info.lcmAll} dk</div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // OLAY BAĞLANTILARI
+    // =========================================================================
+    document.getElementById('btn-music-intro').onclick = () => { AudioEngine.toggleMusic(); syncAudioUI(); };
+    document.getElementById('btn-music-play').onclick = () => { AudioEngine.toggleMusic(); syncAudioUI(); };
+    document.getElementById('btn-sfx-intro').onclick = () => { AudioEngine.toggleSfx(); syncAudioUI(); };
+    document.getElementById('btn-sfx-play').onclick = () => { AudioEngine.toggleSfx(); syncAudioUI(); };
+
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.onclick = () => {
+        AudioEngine.unlockAndStartIfEnabled(); AudioEngine.click();
+        const [a, b, c, lim] = btn.dataset.preset.split(',').map(Number);
+        state.a = a; state.b = b; state.c = c; state.limit = lim;
+        buildNumberPickers(); updateIntroPreview(); syncAudioUI();
+      };
+    });
+
+    document.getElementById('btn-random-preset').onclick = () => {
+      AudioEngine.unlockAndStartIfEnabled(); AudioEngine.click();
+      const pool = [3, 4, 5, 6, 8, 9, 10, 12, 15];
+      const pick = () => pool[Math.floor(Math.random() * pool.length)];
+      let a = pick(), b = pick(), c = pick();
+      while (b === a) b = pick();
+      while (c === a || c === b) c = pick();
+      [state.a, state.b, state.c] = [a, b, c].sort((x, y) => x - y);
+      buildNumberPickers(); updateIntroPreview(); syncAudioUI();
+    };
+
+    document.querySelectorAll('.limit-btn').forEach(btn => {
+      btn.onclick = () => {
+        AudioEngine.unlockAndStartIfEnabled(); AudioEngine.click();
+        state.limit = Number(btn.dataset.limit);
+        updateIntroPreview(); syncAudioUI();
+      };
+    });
+
+    document.getElementById('start-catch').onclick = () => enterMode('catch');
+    document.getElementById('start-mission').onclick = () => enterMode('mission');
+    document.getElementById('start-watch').onclick = () => enterMode('watch');
+
+    document.getElementById('btn-back').onclick = () => {
+      AudioEngine.click();
+      state.playing = false; state.screen = 'start';
+      document.getElementById('screen-play').classList.add('hidden');
+      document.getElementById('screen-start').classList.remove('hidden');
+      buildNumberPickers(); updateIntroPreview(); syncAudioUI();
+    };
+
+    document.getElementById('btn-play-pause').onclick = () => {
+      AudioEngine.unlockAndStartIfEnabled(); AudioEngine.click(); syncAudioUI();
+      if (state.currentMin >= state.limit) resetRun(true);
+      else { state.playing = !state.playing; updatePlayBtn(); }
+    };
+
+    document.getElementById('btn-step').onclick = () => {
+      AudioEngine.unlockAndStartIfEnabled(); syncAudioUI();
+      state.playing = false; updatePlayBtn();
+      if (state.currentMin < state.limit) {
+        state.currentMin++; state.progress = state.currentMin;
+        triggerMinuteEvent(state.currentMin);
+      }
+    };
+
+    document.getElementById('btn-jump-next').onclick = () => {
+      AudioEngine.unlockAndStartIfEnabled(); syncAudioUI();
+      state.playing = false; updatePlayBtn();
+      for (let m = state.currentMin + 1; m <= state.limit; m++) {
+        const cnt = (m % state.a === 0 ? 1 : 0) + (m % state.b === 0 ? 1 : 0) + (m % state.c === 0 ? 1 : 0);
+        if (cnt >= 2) { state.currentMin = m; state.progress = m; triggerMinuteEvent(m); return; }
+      }
+      state.currentMin = state.limit; state.progress = state.limit;
+      updateHud(); updateTimelineHighlight();
+    };
+
+    document.getElementById('btn-reset').onclick = () => { AudioEngine.click(); resetRun(false); };
+
+    document.querySelectorAll('.speed-btn').forEach(btn => {
+      btn.onclick = () => { AudioEngine.click(); state.speed = Number(btn.dataset.speed); updateSpeedBtns(); };
+    });
+
+    ['a', 'b', 'c'].forEach(k => {
+      document.getElementById('sel-' + k).onchange = (e) => {
+        state[k] = Number(e.target.value);
+        updateMathCards(); buildTimelineStrip(); resetRun(false);
+      };
+    });
+
+    document.getElementById('btn-catch-2').onclick = () => attemptCatch(2);
+    document.getElementById('btn-catch-3').onclick = () => attemptCatch(3);
+    document.getElementById('btn-finish-replay').onclick = () => {
+      document.getElementById('modal-finish').classList.add('hidden');
+      if (state.mode === 'mission') { state.missionIdx = 0; renderMission(); }
+      else resetRun(true);
+    };
+    document.getElementById('btn-finish-home').onclick = () => {
+      document.getElementById('modal-finish').classList.add('hidden');
+      document.getElementById('btn-back').click();
+    };
+
+    window.addEventListener('keydown', (e) => {
+      if (state.screen !== 'play') return;
+      if (e.code === 'Space' || e.key === '3') {
+        if (state.mode === 'catch') { e.preventDefault(); attemptCatch(3); }
+      } else if (e.key === '2') {
+        if (state.mode === 'catch') { e.preventDefault(); attemptCatch(2); }
+      }
+    });
+
+    window.addEventListener('themechange', () => {
+      if (state.screen === 'start') drawIntroCanvas(state.clockTime);
+      else drawStageCanvas(state.clockTime);
+    });
+
+    buildNumberPickers();
+    updateIntroPreview();
+    syncAudioUI();
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
